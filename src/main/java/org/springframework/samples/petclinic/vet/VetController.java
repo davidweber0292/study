@@ -15,6 +15,7 @@
  */
 package org.springframework.samples.petclinic.vet;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -67,6 +68,12 @@ class VetController {
 		int safePage = Math.max(page, 1);
 		Pageable pageable = PageRequest.of(safePage - 1, pageSize);
 		return vetRepository.findAll(pageable);
+	}
+
+	@GetMapping("/api/vets")
+	@ResponseBody
+	public Collection<Vet> vets() {
+		return vetRepository.findAll();
 	}
 
 	@GetMapping({ "/vets" })

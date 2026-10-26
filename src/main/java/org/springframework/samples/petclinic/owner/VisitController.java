@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.samples.petclinic.vet.VetRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
@@ -43,9 +44,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 class VisitController {
 
 	private final OwnerRepository owners;
+	private final VetRepository vets;
 
-	public VisitController(OwnerRepository owners) {
+	public VisitController(OwnerRepository owners, VetRepository vets) {
 		this.owners = owners;
+		this.vets = vets;
 	}
 
 	@InitBinder
@@ -88,7 +91,8 @@ class VisitController {
 	// Spring MVC calls method loadPetWithVisit(...) before initNewVisitForm is
 	// called
 	@GetMapping("/owners/{ownerId}/pets/{petId}/visits/new")
-	public String initNewVisitForm() {
+	public String initNewVisitForm(Map<String, Object> model) {
+		model.put("vets", vets.findAll());
 		return "pets/createOrUpdateVisitForm";
 	}
 
@@ -111,4 +115,7 @@ class VisitController {
 		return "redirect:/owners/{ownerId}";
 	}
 
+	public VetRepository getVets() {
+		return vets;
+	}
 }
