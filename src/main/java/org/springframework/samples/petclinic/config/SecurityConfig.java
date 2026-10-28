@@ -24,7 +24,7 @@ public class SecurityConfig {
 	@Bean
 	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		System.out.println("SecurityFilterChain loaded");
-		http/*.csrf(csrf -> csrf.disable())*/.authorizeHttpRequests(auth -> auth.requestMatchers("/css/**")
+		http.authorizeHttpRequests(auth -> auth.requestMatchers("/css/**")
 			.permitAll()
 			.requestMatchers("/webjars/**")
 			.permitAll()
