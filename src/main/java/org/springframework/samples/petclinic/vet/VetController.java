@@ -46,7 +46,6 @@ class VetController {
 
 	private static final String VIEWS_VET_CREATE_OR_UPDATE_FORM = "vets/createOrUpdateVetForm";
 
-
 	private final VetRepository vetRepository;
 
 	private final SpecialityRepository specialties;
@@ -64,9 +63,9 @@ class VetController {
 	@ModelAttribute("vet")
 	public Vet findOwner(@PathVariable(name = "vetId", required = false) Integer vetId) {
 		return vetId == null ? new Vet()
-			: this.vetRepository.findById(vetId)
-			.orElseThrow(() -> new IllegalArgumentException("Veterinarian not found with id: " + vetId
-				+ ". Please ensure the ID is correct " + "and the owner exists in the database."));
+				: this.vetRepository.findById(vetId)
+					.orElseThrow(() -> new IllegalArgumentException("Veterinarian not found with id: " + vetId
+							+ ". Please ensure the ID is correct " + "and the owner exists in the database."));
 	}
 
 	@GetMapping("/vets.html")
@@ -135,7 +134,7 @@ class VetController {
 
 	@PostMapping("/vets/{vetId}/edit")
 	public String processUpdateOwnerForm(@Valid Vet vet, BindingResult result, @PathVariable("vetId") int vetId,
-										 RedirectAttributes redirectAttributes) {
+			RedirectAttributes redirectAttributes) {
 		if (result.hasErrors()) {
 			redirectAttributes.addFlashAttribute("error", "There was an error in updating the veterinarian.");
 			return VIEWS_VET_CREATE_OR_UPDATE_FORM;
@@ -158,7 +157,6 @@ class VetController {
 		return VIEWS_VET_CREATE_OR_UPDATE_FORM;
 	}
 
-
 	/**
 	 * Custom handler for displaying a vet.
 	 * @param vetId the ID of the vet to display
@@ -169,7 +167,7 @@ class VetController {
 		ModelAndView mav = new ModelAndView("vets/vetDetails");
 		Optional<Vet> optionalVet = this.vetRepository.findById(vetId);
 		Vet vet = optionalVet.orElseThrow(() -> new IllegalArgumentException(
-			"Veterinarian not found with id: " + vetId + ". Please ensure the ID is correct "));
+				"Veterinarian not found with id: " + vetId + ". Please ensure the ID is correct "));
 		mav.addObject(vet);
 		return mav;
 	}

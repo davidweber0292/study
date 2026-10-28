@@ -15,11 +15,7 @@ public class SecurityConfig {
 	@Bean
 	public InMemoryUserDetailsManager userDetailsService() {
 
-		UserDetails admin = User.builder()
-			.username("admin")
-			.password("{noop}admin")
-			.roles("ADMIN")
-			.build();
+		UserDetails admin = User.builder().username("admin").password("{noop}admin").roles("ADMIN").build();
 
 		return new InMemoryUserDetailsManager(admin);
 	}
@@ -27,15 +23,14 @@ public class SecurityConfig {
 	@Bean
 	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		System.out.println("SecurityFilterChain loaded");
-		http
-			.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/css/**").permitAll()
-				.requestMatchers("/webjars/**").permitAll()
-				.anyRequest().authenticated()
-			)
-			.formLogin(Customizer.withDefaults());
-
+		http.authorizeHttpRequests(auth -> auth.requestMatchers("/css/**")
+			.permitAll()
+			.requestMatchers("/webjars/**")
+			.permitAll()
+			.anyRequest()
+			.authenticated()).formLogin(Customizer.withDefaults());
 
 		return http.build();
 	}
+
 }

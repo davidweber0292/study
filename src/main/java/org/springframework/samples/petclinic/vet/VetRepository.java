@@ -41,7 +41,6 @@ public interface VetRepository extends JpaRepository<Vet, Integer> {
 
 	/**
 	 * Retrieve all <code>Vet</code>s from the data store.
-	 *
 	 * @return a <code>Collection</code> of <code>Vet</code>s
 	 */
 	@Transactional(readOnly = true)
@@ -63,4 +62,5 @@ public interface VetRepository extends JpaRepository<Vet, Integer> {
 	@CacheEvict(value = "vets", allEntries = true)
 	@Override
 	<S extends Vet> S save(S entity);
+
 }

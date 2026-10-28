@@ -33,4 +33,5 @@ class WelcomeController {
 	public String getUser(Authentication authentication) {
 		return authentication.getName();
 	}
+
 }

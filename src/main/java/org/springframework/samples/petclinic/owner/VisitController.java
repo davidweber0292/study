@@ -44,6 +44,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 class VisitController {
 
 	private final OwnerRepository owners;
+
 	private final VetRepository vets;
 
 	public VisitController(OwnerRepository owners, VetRepository vets) {
@@ -118,4 +119,5 @@ class VisitController {
 	public VetRepository getVets() {
 		return vets;
 	}
+
 }
