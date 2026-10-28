@@ -58,7 +58,20 @@
             <span class="fa exclamation-triangle" aria-hidden="true"></span>
             <span th:text="#{error}">Error</span>
           </li>
-
+        </ul>
+        <ul class="nav navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link active" href="" title="">
+              <span class="fa fa-user"></span>
+              <span th:text="#{user}"></span><span th:text="${':'+user}"></span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <form th:action="@{/logout}" method="post"  style="display:flex;height:100%;margin:0;">
+              <button type="submit" class="nav-link" style="background:none;border:none;padding:0.5rem 1rem;cursor:pointer;">
+                <span class="fa fa-sign-out"></span>LOGOUT</button>
+            </form>
+          </li>
         </ul>
       </div>
     </div>
