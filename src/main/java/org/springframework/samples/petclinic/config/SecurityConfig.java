@@ -16,14 +16,15 @@ public class SecurityConfig {
 	public InMemoryUserDetailsManager userDetailsService() {
 
 		UserDetails admin = User.builder().username("admin").password("{noop}admin").roles("ADMIN").build();
+		UserDetails vet = User.builder().username("vet").password("{noop}vet").roles("VET").build();
 
-		return new InMemoryUserDetailsManager(admin);
+		return new InMemoryUserDetailsManager(admin, vet);
 	}
 
 	@Bean
 	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		System.out.println("SecurityFilterChain loaded");
-		http.authorizeHttpRequests(auth -> auth.requestMatchers("/css/**")
+		http/*.csrf(csrf -> csrf.disable())*/.authorizeHttpRequests(auth -> auth.requestMatchers("/css/**")
 			.permitAll()
 			.requestMatchers("/webjars/**")
 			.permitAll()

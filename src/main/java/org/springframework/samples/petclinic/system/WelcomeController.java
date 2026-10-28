@@ -18,6 +18,7 @@ package org.springframework.samples.petclinic.system;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -28,10 +29,4 @@ class WelcomeController {
 	public String welcome() {
 		return "welcome";
 	}
-
-	@ModelAttribute("user")
-	public String getUser(Authentication authentication) {
-		return authentication.getName();
-	}
-
 }

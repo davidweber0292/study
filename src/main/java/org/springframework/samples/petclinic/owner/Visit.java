@@ -18,6 +18,7 @@ package org.springframework.samples.petclinic.owner;
 import java.time.LocalDate;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.samples.petclinic.model.BaseEntity;
 
@@ -43,6 +44,7 @@ public class Visit extends BaseEntity {
 	@Size(max = 255)
 	private String description;
 
+	@NotNull(message = "Veterinarian is required")
 	@ManyToOne
 	@JoinColumn(name = "vet_id")
 	private Vet vet;
