@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'vets')}">
+
+<body>
+
+  <h2 th:text="#{vet}">Vetenarian</h2>
+  <form th:object="${vet}" class="form-horizontal" id="add-vet-form" method="post">
+    <div class="form-group has-feedback">
+      <input th:replace="~{fragments/inputField :: input (#{firstName}, 'firstName', 'text')}" />
+      <input th:replace="~{fragments/inputField :: input (#{lastName}, 'lastName', 'text')}" />
+      <select multiple="multiple" th:field="*{specialties}">
+        <option th:each="item : ${specialities}"
+                th:value="${item.id}"
+                th:text="${item.name}">
+        </option>
+      </select>
+    </div>
+    <div class="form-group">
+      <div class="col-sm-offset-2 col-sm-10">
+        <button th:with="text=${vet['new']} ? #{addNewVet} : #{updateVet}" class="btn btn-primary" type="submit"
+          th:text="${text}">Add Veterinarian</button>
+      </div>
+    </div>
+  </form>
+</body>
+
+</html>

@@ -17,15 +17,22 @@ package org.springframework.samples.petclinic.vet;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.samples.petclinic.owner.Owner;
+import org.springframework.samples.petclinic.owner.PetType;
+import org.springframework.samples.petclinic.owner.PetTypeRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -37,10 +44,29 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 class VetController {
 
+	private static final String VIEWS_VET_CREATE_OR_UPDATE_FORM = "vets/createOrUpdateVetForm";
+
+
 	private final VetRepository vetRepository;
 
-	public VetController(VetRepository vetRepository) {
+	private final SpecialityRepository specialties;
+
+	public VetController(VetRepository vetRepository, SpecialityRepository specialties) {
 		this.vetRepository = vetRepository;
+		this.specialties = specialties;
+	}
+
+	@InitBinder
+	public void setAllowedFields(WebDataBinder dataBinder) {
+		dataBinder.setDisallowedFields("id", "*.id");
+	}
+
+	@ModelAttribute("vet")
+	public Vet findOwner(@PathVariable(name = "vetId", required = false) Integer vetId) {
+		return vetId == null ? new Vet()
+			: this.vetRepository.findById(vetId)
+			.orElseThrow(() -> new IllegalArgumentException("Veterinarian not found with id: " + vetId
+				+ ". Please ensure the ID is correct " + "and the owner exists in the database."));
 	}
 
 	@GetMapping("/vets.html")
@@ -83,6 +109,69 @@ class VetController {
 		Vets vets = new Vets();
 		vets.getVetList().addAll(this.vetRepository.findAll());
 		return vets;
+	}
+
+	@GetMapping("/vets/new")
+	public String initCreationForm() {
+		return VIEWS_VET_CREATE_OR_UPDATE_FORM;
+	}
+
+	@ModelAttribute("specialities")
+	public Collection<Specialty> populateSpecialities() {
+		return this.specialties.findSpecialities();
+	}
+
+	@PostMapping("/vets/new")
+	public String processCreationForm(@Valid Vet vet, BindingResult result, RedirectAttributes redirectAttributes) {
+		if (result.hasErrors()) {
+			redirectAttributes.addFlashAttribute("error", "There was an error in creating the veterinarian.");
+			return VIEWS_VET_CREATE_OR_UPDATE_FORM;
+		}
+
+		this.vetRepository.save(vet);
+		redirectAttributes.addFlashAttribute("message", "New Veterinarian Created");
+		return "redirect:/vets/" + vet.getId();
+	}
+
+	@PostMapping("/vets/{vetId}/edit")
+	public String processUpdateOwnerForm(@Valid Vet vet, BindingResult result, @PathVariable("vetId") int vetId,
+										 RedirectAttributes redirectAttributes) {
+		if (result.hasErrors()) {
+			redirectAttributes.addFlashAttribute("error", "There was an error in updating the veterinarian.");
+			return VIEWS_VET_CREATE_OR_UPDATE_FORM;
+		}
+
+		if (!Objects.equals(vet.getId(), vetId)) {
+			result.rejectValue("id", "mismatch", "The veterinarian ID in the form does not match the URL.");
+			redirectAttributes.addFlashAttribute("error", "Veterinarian ID mismatch. Please try again.");
+			return "redirect:/vets/{vetId}/edit";
+		}
+
+		vet.setId(vetId);
+		this.vetRepository.save(vet);
+		redirectAttributes.addFlashAttribute("message", "Veterinarian Values Updated");
+		return "redirect:/vets/{vetId}";
+	}
+
+	@GetMapping("/vets/{vetId}/edit")
+	public String initUpdateOwnerForm() {
+		return VIEWS_VET_CREATE_OR_UPDATE_FORM;
+	}
+
+
+	/**
+	 * Custom handler for displaying a vet.
+	 * @param vetId the ID of the vet to display
+	 * @return a ModelMap with the model attributes for the view
+	 */
+	@GetMapping("/vets/{vetId}")
+	public ModelAndView showVet(@PathVariable("vetId") int vetId) {
+		ModelAndView mav = new ModelAndView("vets/vetDetails");
+		Optional<Vet> optionalVet = this.vetRepository.findById(vetId);
+		Vet vet = optionalVet.orElseThrow(() -> new IllegalArgumentException(
+			"Veterinarian not found with id: " + vetId + ". Please ensure the ID is correct "));
+		mav.addObject(vet);
+		return mav;
 	}
 
 }

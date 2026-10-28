@@ -56,6 +56,11 @@ public class Vet extends Person {
 		return this.specialties;
 	}
 
+	public void setSpecialties(List<Specialty> specialties) {
+		this.specialties.clear();
+		this.specialties.addAll(specialties);
+	}
+
 	@XmlElement
 	public List<Specialty> getSpecialties() {
 		return getSpecialtiesInternal().stream()
