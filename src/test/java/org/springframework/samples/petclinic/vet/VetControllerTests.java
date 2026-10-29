@@ -53,6 +53,9 @@ class VetControllerTests {
 	@MockitoBean
 	private VetRepository vets;
 
+	@MockitoBean
+	private SpecialityRepository specialities;
+
 	private Vet james() {
 		Vet james = new Vet();
 		james.setFirstName("James");

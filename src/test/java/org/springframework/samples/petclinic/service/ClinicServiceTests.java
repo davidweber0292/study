@@ -219,12 +219,15 @@ class ClinicServiceTests {
 	void shouldAddNewVisitForPet() {
 		Optional<Owner> optionalOwner = this.owners.findById(6);
 		assertThat(optionalOwner).isPresent();
+		Optional<Vet> optionalVet = this.vets.findById(1);
+		assertThat(optionalVet).isPresent();
 		Owner owner6 = optionalOwner.get();
 
 		Pet pet7 = owner6.getPet(7);
 		int found = pet7.getVisits().size();
 		Visit visit = new Visit();
 		visit.setDescription("test");
+		visit.setVet(optionalVet.get());
 
 		owner6.addVisit(pet7.getId(), visit);
 		this.owners.save(owner6);

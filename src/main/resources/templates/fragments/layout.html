@@ -69,7 +69,7 @@
           <li class="nav-item">
             <form th:action="@{/logout}" method="post"  style="display:flex;height:100%;margin:0;">
               <button type="submit" class="nav-link" style="background:none;border:none;padding:0.5rem 1rem;cursor:pointer;">
-                <span class="fa fa-sign-out"></span>LOGOUT</button>
+                <span class="fa fa-sign-out"  th:text="#{logout}"></span></button>
             </form>
           </li>
         </ul>

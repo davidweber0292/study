@@ -25,6 +25,7 @@ import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
@@ -42,6 +43,14 @@ public class PetClinicIntegrationTests {
 
 	@Autowired
 	private RestTemplateBuilder builder;
+
+	@Autowired
+	Environment env;
+
+	@Test
+	void printDockerCompose() {
+		System.out.println(env.getProperty("spring.docker.compose.enabled"));
+	}
 
 	@Test
 	void findAll() {
@@ -64,7 +73,7 @@ public class PetClinicIntegrationTests {
 	}
 
 	public static void main(String[] args) {
-		SpringApplication.run(PetClinicApplication.class, "--spring.docker.compose.lifecycle-management=NONE");
+		SpringApplication.run(PetClinicApplication.class, "--spring.docker.compose.enabled=false");
 	}
 
 }
