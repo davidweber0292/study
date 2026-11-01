@@ -62,23 +62,36 @@
             <tr>
               <th th:text="#{visitDate}">Visit Date</th>
               <th th:text="#{description}">Description</th>
-              <th th:text="#{vet}">Vetenarian</th>
+              <th th:text="#{vet}">Veterinarian</th>
               <th th:text="#{specialty}">Speciality</th>
             </tr>
           </thead>
-          <tr th:each="visit : ${pet.visits}">
-            <td th:text="${#temporals.format(visit.date, 'yyyy-MM-dd')}"></td>
-            <td th:text="${visit?.description}"></td>
-            <td><span th:if="${visit.vet}" th:text="${visit?.vet?.firstName+' '+visit?.vet?.lastName}"></span>
-              <span th:unless="${visit.vet}" th:text="#{noVetAssigned}"></span>
-            </td>
-            <td th:if="${!#lists.isEmpty(visit.vet?.specialties)}" th:text="${visit.vet.specialties[0].getName()}"></td>
-          </tr>
+          <tbody th:id="'visits-' + ${pet.id}">
+          </tbody>
           <tr>
-            <td><a th:href="@{__${owner.id}__/pets/__${pet.id}__/edit}" th:text="#{editPet}">Edit Pet</a></td>
-            <td><a th:href="@{__${owner.id}__/pets/__${pet.id}__/visits/new}" th:text="#{addVisit}">Add Visit</a></td>
+            <td> <a th:href="@{__${owner.id}__/pets/__${pet.id}__/edit}" th:text="#{editPet}"> Edit Pet </a> </td>
+            <td> <a th:href="@{__${owner.id}__/pets/__${pet.id}__/visits/new}" th:text="#{addVisit}"> Add Visit </a> </td>
           </tr>
         </table>
+        <script th:inline="javascript"> fetch('/api/pets/[[${pet.id}]]/visits')
+          .then(r => {
+              if (!r.ok) {
+                throw new Error("Failed to load visits");
+              }
+              return r.json();
+            })
+          .then(visits => {
+            const tbody = document.getElementById('visits-[[${pet.id}]]');
+            visits.forEach(visit => {
+              const row = document.createElement('tr');
+              row.innerHTML = `<td>${visit.date}</td>
+               <td>${visit.description}</td>
+               <td>${visit.vetName}</td>
+               <td>${visit.specialties.join(", ")}</td>`;
+              tbody.appendChild(row);
+            });
+          }).catch(error => console.error(error));
+        </script>
       </td>
     </tr>
 

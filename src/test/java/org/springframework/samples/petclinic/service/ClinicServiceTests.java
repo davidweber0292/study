@@ -18,6 +18,9 @@ package org.springframework.samples.petclinic.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import java.time.LocalDate;
@@ -279,6 +282,42 @@ class ClinicServiceTests {
 		assertThrows(DataIntegrityViolationException.class, () -> {
 			this.owners.saveAndFlush(owner);
 		});
+	}
+
+	@Test
+	@Transactional
+	void shouldAssignVetToVisit() {
+		Optional<Owner> optionalOwner = this.owners.findById(1);
+		assertThat(optionalOwner).isPresent();
+		Owner owner = optionalOwner.get();
+
+		Pet pet1 = new Pet();
+		pet1.setName("MyPetName");
+		Collection<PetType> types = this.types.findPetTypes();
+		pet1.setType(EntityUtils.getById(types, PetType.class, 1));
+		pet1.setBirthDate(LocalDate.now());
+		owner.addPet(pet1);
+		this.owners.saveAndFlush(owner);
+
+		Optional<Vet> optionalVet = this.vets.findById(1);
+		Vet vet = optionalVet.get();
+		Visit visit = new Visit();
+		visit.setVet(vet);
+		visit.setDate(LocalDate.now());
+		visit.setDescription("Description for visit");
+		Pet pet = owner.getPet("MyPetName");
+
+		pet.addVisit(visit);
+		this.owners.saveAndFlush(owner);
+		owner = this.owners.findById(1).get();
+
+		pet = owner.getPet("MyPetName");
+		assertThat(pet).isNotNull();
+		Collection<Visit> visits = pet.getVisits();
+		assertThat(visits).isNotEmpty();
+		Visit visit2 = visits.iterator().next();
+		assertThat(visit2.getVet()).isNotNull();
+		assertThat(visit2.getVet()).isEqualTo(vet);
 	}
 
 	@Test

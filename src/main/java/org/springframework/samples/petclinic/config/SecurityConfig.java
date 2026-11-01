@@ -25,7 +25,6 @@ public class SecurityConfig {
 
 	@Bean
 	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-		System.out.println("PRODUCTION FILTER CHAIN");
 		http.authorizeHttpRequests(auth -> auth.requestMatchers("/css/**")
 			.permitAll()
 			.requestMatchers("/webjars/**")
