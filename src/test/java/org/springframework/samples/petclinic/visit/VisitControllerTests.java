@@ -102,12 +102,11 @@ class VisitControllerTests {
 
 	@Test
 	void processNewVisitFormSuccess() throws Exception {
-		mockMvc
-			.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
-				.param("name", "George")
-				.param("date", LocalDate.now().plusDays(1).toString())
-				.param("description", "Visit Description")
-				.param("vet", "1"));
+		mockMvc.perform(
+				post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID).param("name", "George")
+					.param("date", LocalDate.now().plusDays(1).toString())
+					.param("description", "Visit Description")
+					.param("vet", "1"));
 	}
 
 	@Test
