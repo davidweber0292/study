@@ -18,6 +18,8 @@ package org.springframework.samples.petclinic.visit;
 import java.time.LocalDate;
 import java.util.Map;
 
+import org.springframework.samples.petclinic.owner.Owner;
+import org.springframework.samples.petclinic.owner.OwnerService;
 import org.springframework.samples.petclinic.pet.Pet;
 import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.samples.petclinic.vet.VetService;
@@ -45,16 +47,25 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 class VisitController {
 
+	private final OwnerService ownerService;
+
 	private final PetService petService;
 
 	private final VetService vetService;
 
 	private final VisitService visitService;
 
-	VisitController(PetService petService, VetService vetService, VisitService visitService) {
+	VisitController(OwnerService ownerService, PetService petService, VetService vetService,
+			VisitService visitService) {
+		this.ownerService = ownerService;
 		this.petService = petService;
 		this.vetService = vetService;
 		this.visitService = visitService;
+	}
+
+	@InitBinder("visit")
+	public void initVisitBinder(WebDataBinder binder) {
+		binder.addValidators(new VisitValidator());
 	}
 
 	@InitBinder
@@ -82,6 +93,12 @@ class VisitController {
 		return visitService.initializeVisit(pet.getId());
 	}
 
+	@ModelAttribute("owner")
+	public Owner loadOwner(@PathVariable("ownerId") int ownerId, Map<String, Object> model) {
+		return ownerService.findById(ownerId)
+			.orElseThrow(() -> new IllegalArgumentException("Owner with id " + ownerId + " not found."));
+	}
+
 	@ModelAttribute("minVisitDate")
 	public LocalDate minVisitDate() {
 		return LocalDate.now().plusDays(1);
@@ -98,12 +115,10 @@ class VisitController {
 	// Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is
 	// called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
-	@PreAuthorize("hasRole('VET')")
-	public String processNewVisitForm(@ModelAttribute Pet pet, @PathVariable int petId, @Valid Visit visit,
-			BindingResult result, RedirectAttributes redirectAttributes, Map<String, Object> model) {
-		if (visit.getDate() != null && !visit.getDate().isAfter(LocalDate.now())) {
-			result.rejectValue("date", "typeMismatch.visitDate");
-		}
+	@PreAuthorize("hasAnyRole('OWNER', 'VET')")
+	public String processNewVisitForm(@ModelAttribute Pet pet, @PathVariable int petId,
+			@ModelAttribute @Valid Visit visit, BindingResult result, RedirectAttributes redirectAttributes,
+			Map<String, Object> model) {
 
 		if (result.hasErrors()) {
 			model.put("vets", vetService.findAll());

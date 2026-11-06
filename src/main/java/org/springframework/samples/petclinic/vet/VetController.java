@@ -47,8 +47,7 @@ class VetController {
 
 	private final VetService vetService;
 
-	public VetController(SpecialityRepository specialties, SpecialtiesService specialtiesService,
-			VetService vetService) {
+	public VetController(SpecialtiesService specialtiesService, VetService vetService) {
 		this.specialtiesService = specialtiesService;
 		this.vetService = vetService;
 	}
@@ -59,11 +58,11 @@ class VetController {
 	}
 
 	@ModelAttribute("vet")
-	public Vet findOwner(@PathVariable(name = "vetId", required = false) Integer vetId) {
+	public Vet findVet(@PathVariable(name = "vetId", required = false) Integer vetId) {
 		return vetId == null ? new Vet()
 				: vetService.findById(vetId)
-					.orElseThrow(() -> new IllegalArgumentException("Veterinarian not found with id: " + vetId
-							+ ". Please ensure the ID is correct " + "and the owner exists in the database."));
+					.orElseThrow(() -> new IllegalArgumentException(
+							"Veterinarian not found with id: " + vetId + ". Please ensure the ID is correct "));
 	}
 
 	@GetMapping("/vets.html")
@@ -131,17 +130,11 @@ class VetController {
 	}
 
 	@PostMapping("/vets/{vetId}/edit")
-	public String processUpdateOwnerForm(@Valid Vet vet, BindingResult result, @PathVariable("vetId") int vetId,
+	public String processUpdateVetForm(@Valid Vet vet, BindingResult result, @PathVariable("vetId") int vetId,
 			RedirectAttributes redirectAttributes) {
 		if (result.hasErrors()) {
 			redirectAttributes.addFlashAttribute("error", "There was an error in updating the veterinarian.");
 			return VIEWS_VET_CREATE_OR_UPDATE_FORM;
-		}
-
-		if (!Objects.equals(vet.getId(), vetId)) {
-			result.rejectValue("id", "mismatch", "The veterinarian ID in the form does not match the URL.");
-			redirectAttributes.addFlashAttribute("error", "Veterinarian ID mismatch. Please try again.");
-			return "redirect:/vets/{vetId}/edit";
 		}
 
 		vet.setId(vetId);
@@ -151,7 +144,7 @@ class VetController {
 	}
 
 	@GetMapping("/vets/{vetId}/edit")
-	public String initUpdateOwnerForm() {
+	public String initUpdateVetForm() {
 		return VIEWS_VET_CREATE_OR_UPDATE_FORM;
 	}
 

@@ -21,8 +21,9 @@ public class SecurityConfig {
 
 		UserDetails admin = User.builder().username("admin").password("{noop}admin").roles("ADMIN").build();
 		UserDetails vet = User.builder().username("vet").password("{noop}vet").roles("VET").build();
+		UserDetails owner = User.withUsername("owner").password("{noop}test").roles("OWNER").build();
 
-		return new InMemoryUserDetailsManager(admin, vet);
+		return new InMemoryUserDetailsManager(admin, vet, owner);
 	}
 
 	@Bean

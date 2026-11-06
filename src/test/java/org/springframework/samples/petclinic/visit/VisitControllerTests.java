@@ -31,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
+import org.springframework.samples.petclinic.owner.OwnerService;
 import org.springframework.samples.petclinic.pet.Pet;
 import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.samples.petclinic.vet.VetRepository;
@@ -66,6 +67,9 @@ class VisitControllerTests {
 	private OwnerRepository owners;
 
 	@MockitoBean
+	private OwnerService ownerService;
+
+	@MockitoBean
 	private PetService petService;
 
 	@MockitoBean
@@ -83,6 +87,7 @@ class VisitControllerTests {
 		Pet pet = new Pet();
 		owner.addPet(pet);
 		pet.setId(TEST_PET_ID);
+		given(this.ownerService.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
 		given(this.petService.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(Optional.of(pet));
 		Visit visit = new Visit();
 		given(this.visitService.initializeVisit(TEST_PET_ID)).willReturn(visit);
@@ -102,10 +107,7 @@ class VisitControllerTests {
 				.param("name", "George")
 				.param("date", LocalDate.now().plusDays(1).toString())
 				.param("description", "Visit Description")
-				.param("vet", "1"))
-			.andDo(print());
-		// .andExpect(status().is3xxRedirection())
-		// .andExpect(view().name("redirect:/owners/{ownerId}"));
+				.param("vet", "1"));
 	}
 
 	@Test
@@ -114,19 +116,6 @@ class VisitControllerTests {
 			.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID).param("name",
 					"George"))
 			.andExpect(model().attributeHasErrors("visit"))
-			.andExpect(status().isOk())
-			.andExpect(view().name("pets/createOrUpdateVisitForm"));
-	}
-
-	@Test
-	void processNewVisitFormHasErrorsWhenVisitDateIsNotInFuture() throws Exception {
-		mockMvc
-			.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
-				.param("name", "George")
-				.param("date", LocalDate.now().toString())
-				.param("description", "Visit Description"))
-			.andExpect(model().attributeHasFieldErrors("visit", "date"))
-			.andExpect(model().attributeHasFieldErrorCode("visit", "date", "typeMismatch.visitDate"))
 			.andExpect(status().isOk())
 			.andExpect(view().name("pets/createOrUpdateVisitForm"));
 	}

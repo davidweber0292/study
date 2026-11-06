@@ -16,11 +16,9 @@
 package org.springframework.samples.petclinic.pet;
 
 import jakarta.validation.Valid;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerService;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
@@ -29,8 +27,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.Collection;
-import java.util.Objects;
-import java.util.Optional;
 
 /**
  * @author Juergen Hoeller
@@ -69,9 +65,9 @@ class PetController {
 			return new Pet();
 		}
 
-		Optional<Pet> optionalPet = petService.findById(petId);
-		Pet pet = optionalPet.orElseThrow(() -> new IllegalArgumentException(
-				"Pet not found with id: " + petId + ". Please ensure the ID is correct "));
+		Pet pet = petService.findByOwnerIdAndPetId(ownerId, petId)
+			.orElseThrow(() -> new IllegalArgumentException("Pet not found with id: " + petId + " for owner with id:"
+					+ ownerId + ". Please ensure the ID is correct "));
 		return pet;
 	}
 
@@ -82,10 +78,9 @@ class PetController {
 
 	@ModelAttribute("owner")
 	public Owner findOwner(@PathVariable("ownerId") int ownerId) {
-		Owner owner = ownerService.findById(ownerId)
+		return ownerService.findById(ownerId)
 			.orElseThrow(() -> new IllegalArgumentException(
 					"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
-		return owner;
 	}
 
 	@InitBinder("pet")
@@ -95,7 +90,7 @@ class PetController {
 	}
 
 	@GetMapping("/pets/new")
-	public String initCreationForm(Owner owner, ModelMap model) {
+	public String initCreationForm(Owner owner) {
 		Pet pet = new Pet();
 		owner.addPet(pet);
 		return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
@@ -110,20 +105,12 @@ class PetController {
 			result.rejectValue("name", "duplicate", "already exists");
 		}
 
-		LocalDate currentDate = LocalDate.now();
-		if (pet.getBirthDate() != null && pet.getBirthDate().isAfter(currentDate)) {
-			result.rejectValue("birthDate", "typeMismatch.birthDate");
-		}
-
 		if (result.hasErrors()) {
 			return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
 		}
 
 		try {
 			petService.addPet(ownerId, pet);
-		}
-		catch (DataIntegrityViolationException ex) {
-			throw ex;
 		}
 		catch (DuplicatePetNameException e) {
 			result.rejectValue("name", "duplicate", "already exists");
@@ -142,8 +129,6 @@ class PetController {
 	public String processUpdateForm(@PathVariable("ownerId") int ownerId, @Valid Pet pet, BindingResult result,
 			RedirectAttributes redirectAttributes) {
 
-		String petName = pet.getName();
-
 		// checking if the pet name already exists for the owner
 		if (petService.countByOwnerIdAndNameExcludingPetId(ownerId, pet.getId(), pet.getName()) > 0) {
 			result.rejectValue("name", "duplicate", "already exists");
@@ -161,20 +146,12 @@ class PetController {
 		try {
 			petService.updatePetDetails(ownerId, pet);
 		}
-		catch (DataIntegrityViolationException ex) {
-			throw ex;
-		}
 		catch (DuplicatePetNameException e) {
 			result.rejectValue("name", "duplicate", "already exists");
 			return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
 		}
 		redirectAttributes.addFlashAttribute("message", "Pet details has been edited");
 		return "redirect:/owners/{ownerId}";
-	}
-
-	private boolean isDuplicatePetNameViolation(DataIntegrityViolationException ex) {
-		String message = ex.getMessage();
-		return message != null && message.toLowerCase().contains("unique_owner_pet_name");
 	}
 
 }
