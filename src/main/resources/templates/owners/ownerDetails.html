@@ -66,32 +66,13 @@
               <th th:text="#{specialty}">Speciality</th>
             </tr>
           </thead>
-          <tbody th:id="'visits-' + ${pet.id}">
+          <tbody th:id="'visits-' + ${pet.id}"  class="visit-container" th:data-pet-id="${pet.id}">
           </tbody>
           <tr>
             <td> <a th:href="@{__${owner.id}__/pets/__${pet.id}__/edit}" th:text="#{editPet}"> Edit Pet </a> </td>
             <td> <a th:href="@{__${owner.id}__/pets/__${pet.id}__/visits/new}" th:text="#{addVisit}"> Add Visit </a> </td>
           </tr>
         </table>
-        <script th:inline="javascript"> fetch('/api/pets/[[${pet.id}]]/visits')
-          .then(r => {
-              if (!r.ok) {
-                throw new Error("Failed to load visits");
-              }
-              return r.json();
-            })
-          .then(visits => {
-            const tbody = document.getElementById('visits-[[${pet.id}]]');
-            visits.forEach(visit => {
-              const row = document.createElement('tr');
-              row.innerHTML = `<td>${visit.date}</td>
-               <td>${visit.description}</td>
-               <td>${visit.vetName}</td>
-               <td>${visit.specialties.join(", ")}</td>`;
-              tbody.appendChild(row);
-            });
-          }).catch(error => console.error(error));
-        </script>
       </td>
     </tr>
 
@@ -108,7 +89,7 @@
     // Call the function to hide messages
     hideMessages();
   </script>
-
+  <script th:src="@{/resources/js/pet-visit.js}"></script>
 </body>
 
 

@@ -15,16 +15,11 @@
  */
 package org.springframework.samples.petclinic.vet;
 
-import org.springframework.data.domain.Sort;
 import org.springframework.format.Formatter;
-import org.springframework.samples.petclinic.owner.PetType;
-import org.springframework.samples.petclinic.owner.PetTypeRepository;
 import org.springframework.stereotype.Component;
 
 import java.text.ParseException;
-import java.util.Collection;
 import java.util.Locale;
-import java.util.Objects;
 
 /**
  * Instructs Spring MVC on how to parse and print elements of type 'PetType'. Starting

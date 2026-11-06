@@ -51,10 +51,16 @@ class VetControllerTests {
 	private MockMvc mockMvc;
 
 	@MockitoBean
-	private VetRepository vets;
+	private VetRepository vetsRepo;
 
 	@MockitoBean
-	private SpecialityRepository specialities;
+	private VetService vets;
+
+	@MockitoBean
+	private SpecialityRepository specRepo;
+
+	@MockitoBean
+	private SpecialtiesService specialities;
 
 	private Vet james() {
 		Vet james = new Vet();

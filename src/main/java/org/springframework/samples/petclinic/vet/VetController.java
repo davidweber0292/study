@@ -24,9 +24,6 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.samples.petclinic.owner.Owner;
-import org.springframework.samples.petclinic.owner.PetType;
-import org.springframework.samples.petclinic.owner.PetTypeRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -46,13 +43,14 @@ class VetController {
 
 	private static final String VIEWS_VET_CREATE_OR_UPDATE_FORM = "vets/createOrUpdateVetForm";
 
-	private final VetRepository vetRepository;
+	private final SpecialtiesService specialtiesService;
 
-	private final SpecialityRepository specialties;
+	private final VetService vetService;
 
-	public VetController(VetRepository vetRepository, SpecialityRepository specialties) {
-		this.vetRepository = vetRepository;
-		this.specialties = specialties;
+	public VetController(SpecialityRepository specialties, SpecialtiesService specialtiesService,
+			VetService vetService) {
+		this.specialtiesService = specialtiesService;
+		this.vetService = vetService;
 	}
 
 	@InitBinder
@@ -63,7 +61,7 @@ class VetController {
 	@ModelAttribute("vet")
 	public Vet findOwner(@PathVariable(name = "vetId", required = false) Integer vetId) {
 		return vetId == null ? new Vet()
-				: this.vetRepository.findById(vetId)
+				: vetService.findById(vetId)
 					.orElseThrow(() -> new IllegalArgumentException("Veterinarian not found with id: " + vetId
 							+ ". Please ensure the ID is correct " + "and the owner exists in the database."));
 	}
@@ -92,13 +90,13 @@ class VetController {
 		int pageSize = 5;
 		int safePage = Math.max(page, 1);
 		Pageable pageable = PageRequest.of(safePage - 1, pageSize);
-		return vetRepository.findAll(pageable);
+		return vetService.findAll(pageable);
 	}
 
 	@GetMapping("/api/vets")
 	@ResponseBody
 	public Collection<Vet> vets() {
-		return vetRepository.findAll();
+		return vetService.findAll();
 	}
 
 	@GetMapping({ "/vets" })
@@ -106,7 +104,7 @@ class VetController {
 		// Here we are returning an object of type 'Vets' rather than a collection of Vet
 		// objects so it is simpler for JSon/Object mapping
 		Vets vets = new Vets();
-		vets.getVetList().addAll(this.vetRepository.findAll());
+		vets.getVetList().addAll(vetService.findAll());
 		return vets;
 	}
 
@@ -117,7 +115,7 @@ class VetController {
 
 	@ModelAttribute("specialities")
 	public Collection<Specialty> populateSpecialities() {
-		return this.specialties.findSpecialities();
+		return this.specialtiesService.findSpecialities();
 	}
 
 	@PostMapping("/vets/new")
@@ -127,7 +125,7 @@ class VetController {
 			return VIEWS_VET_CREATE_OR_UPDATE_FORM;
 		}
 
-		this.vetRepository.save(vet);
+		vetService.save(vet);
 		redirectAttributes.addFlashAttribute("message", "New Veterinarian Created");
 		return "redirect:/vets/" + vet.getId();
 	}
@@ -147,7 +145,7 @@ class VetController {
 		}
 
 		vet.setId(vetId);
-		this.vetRepository.save(vet);
+		vetService.save(vet);
 		redirectAttributes.addFlashAttribute("message", "Veterinarian Values Updated");
 		return "redirect:/vets/{vetId}";
 	}
@@ -165,9 +163,9 @@ class VetController {
 	@GetMapping("/vets/{vetId}")
 	public ModelAndView showVet(@PathVariable("vetId") int vetId) {
 		ModelAndView mav = new ModelAndView("vets/vetDetails");
-		Optional<Vet> optionalVet = this.vetRepository.findById(vetId);
-		Vet vet = optionalVet.orElseThrow(() -> new IllegalArgumentException(
-				"Veterinarian not found with id: " + vetId + ". Please ensure the ID is correct "));
+		Vet vet = this.vetService.findById(vetId)
+			.orElseThrow(() -> new IllegalArgumentException(
+					"Veterinarian not found with id: " + vetId + ". Please ensure the ID is correct "));
 		mav.addObject(vet);
 		return mav;
 	}

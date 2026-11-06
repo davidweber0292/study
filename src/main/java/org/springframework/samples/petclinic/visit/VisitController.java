@@ -13,13 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.springframework.samples.petclinic.owner;
+package org.springframework.samples.petclinic.visit;
 
 import java.time.LocalDate;
 import java.util.Map;
-import java.util.Optional;
 
-import org.springframework.samples.petclinic.vet.VetRepository;
+import org.springframework.samples.petclinic.pet.Pet;
+import org.springframework.samples.petclinic.pet.PetService;
+import org.springframework.samples.petclinic.vet.VetService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
@@ -43,13 +45,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 class VisitController {
 
-	private final OwnerRepository owners;
+	private final PetService petService;
 
-	private final VetRepository vets;
+	private final VetService vetService;
 
-	public VisitController(OwnerRepository owners, VetRepository vets) {
-		this.owners = owners;
-		this.vets = vets;
+	private final VisitService visitService;
+
+	VisitController(PetService petService, VetService vetService, VisitService visitService) {
+		this.petService = petService;
+		this.vetService = vetService;
+		this.visitService = visitService;
 	}
 
 	@InitBinder
@@ -67,21 +72,14 @@ class VisitController {
 	@ModelAttribute("visit")
 	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
 			Map<String, Object> model) {
-		Optional<Owner> optionalOwner = owners.findById(ownerId);
-		Owner owner = optionalOwner.orElseThrow(() -> new IllegalArgumentException(
-				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
 
-		Pet pet = owner.getPet(petId);
-		if (pet == null) {
-			throw new IllegalArgumentException(
-					"Pet with id " + petId + " not found for owner with id " + ownerId + ".");
-		}
+		Pet pet = petService.findByOwnerIdAndPetId(ownerId, petId)
+			.orElseThrow(() -> new IllegalArgumentException(
+					"Pet with id " + petId + " not found for owner with id " + ownerId + "."));
+
 		model.put("pet", pet);
-		model.put("owner", owner);
 
-		Visit visit = new Visit();
-		pet.addVisit(visit);
-		return visit;
+		return visitService.initializeVisit(pet.getId());
 	}
 
 	@ModelAttribute("minVisitDate")
@@ -93,32 +91,28 @@ class VisitController {
 	// called
 	@GetMapping("/owners/{ownerId}/pets/{petId}/visits/new")
 	public String initNewVisitForm(Map<String, Object> model) {
-		model.put("vets", vets.findAll());
+		model.put("vets", vetService.findAll());
 		return "pets/createOrUpdateVisitForm";
 	}
 
 	// Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is
 	// called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
-	public String processNewVisitForm(@ModelAttribute Owner owner, @PathVariable int petId, @Valid Visit visit,
+	@PreAuthorize("hasRole('VET')")
+	public String processNewVisitForm(@ModelAttribute Pet pet, @PathVariable int petId, @Valid Visit visit,
 			BindingResult result, RedirectAttributes redirectAttributes, Map<String, Object> model) {
 		if (visit.getDate() != null && !visit.getDate().isAfter(LocalDate.now())) {
 			result.rejectValue("date", "typeMismatch.visitDate");
 		}
 
 		if (result.hasErrors()) {
-			model.put("vets", vets.findAll());
+			model.put("vets", vetService.findAll());
 			return "pets/createOrUpdateVisitForm";
 		}
 
-		owner.addVisit(petId, visit);
-		this.owners.save(owner);
+		visitService.addVisit(pet.getId(), visit);
 		redirectAttributes.addFlashAttribute("message", "Your visit has been booked");
 		return "redirect:/owners/{ownerId}";
-	}
-
-	public VetRepository getVets() {
-		return vets;
 	}
 
 }

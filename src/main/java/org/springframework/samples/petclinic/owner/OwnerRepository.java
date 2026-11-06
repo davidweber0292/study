@@ -60,12 +60,4 @@ public interface OwnerRepository extends JpaRepository<Owner, Integer> {
 	 */
 	Optional<Owner> findById(Integer id);
 
-	@Query("""
-			select p from Pet p
-			left join fetch p.visits v
-			left join fetch v.vet vet
-			LEFT JOIN FETCH vet.specialties where p.id = :id
-			    """)
-	Pet findPetById(Integer id);
-
 }

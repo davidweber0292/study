@@ -1,4 +1,4 @@
-package org.springframework.samples.petclinic.owner.rest;
+package org.springframework.samples.petclinic.visit;
 
 import java.time.LocalDate;
 import java.util.List;

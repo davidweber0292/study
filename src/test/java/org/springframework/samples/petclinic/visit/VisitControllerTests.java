@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package org.springframework.samples.petclinic.owner;
+package org.springframework.samples.petclinic.visit;
 
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -29,7 +29,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledInNativeImage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.samples.petclinic.owner.Owner;
+import org.springframework.samples.petclinic.owner.OwnerRepository;
+import org.springframework.samples.petclinic.pet.Pet;
+import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.samples.petclinic.vet.VetRepository;
+import org.springframework.samples.petclinic.vet.VetService;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -61,6 +66,15 @@ class VisitControllerTests {
 	private OwnerRepository owners;
 
 	@MockitoBean
+	private PetService petService;
+
+	@MockitoBean
+	private VetService vetService;
+
+	@MockitoBean
+	private VisitService visitService;
+
+	@MockitoBean
 	private VetRepository vets;
 
 	@BeforeEach
@@ -69,7 +83,9 @@ class VisitControllerTests {
 		Pet pet = new Pet();
 		owner.addPet(pet);
 		pet.setId(TEST_PET_ID);
-		given(this.owners.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
+		given(this.petService.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(Optional.of(pet));
+		Visit visit = new Visit();
+		given(this.visitService.initializeVisit(TEST_PET_ID)).willReturn(visit);
 	}
 
 	@Test

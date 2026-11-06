@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package org.springframework.samples.petclinic.owner;
+package org.springframework.samples.petclinic.pet;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -24,18 +24,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.samples.petclinic.owner.Owner;
+import org.springframework.samples.petclinic.owner.OwnerRepository;
+import org.springframework.samples.petclinic.owner.OwnerService;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -62,10 +68,25 @@ class PetControllerTests {
 	private MockMvc mockMvc;
 
 	@MockitoBean
+	private OwnerService ownersService;
+
+	@MockitoBean
 	private OwnerRepository owners;
 
 	@MockitoBean
-	private PetTypeRepository types;
+	private PetTypeService types;
+
+	@MockitoBean
+	private PetTypeRepository repoTypes;
+
+	@MockitoBean
+	private PetService pets;
+
+	@Autowired
+	private PetTypeRepository petTypeRepository;
+
+	@Autowired
+	private PetService petService;
 
 	@BeforeEach
 	void setup() {
@@ -83,7 +104,15 @@ class PetControllerTests {
 		dog.setId(TEST_PET_ID + 1);
 		pet.setName("petty");
 		dog.setName("doggy");
-		given(this.owners.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
+		given(this.ownersService.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
+		given(this.pets.findById(TEST_PET_ID)).willReturn(Optional.of(pet));
+		given(this.pets.findById(TEST_PET_ID + 1)).willReturn(Optional.of(dog));
+		given(pets.countByOwnerIdAndNameExcludingPetId(TEST_OWNER_ID, TEST_PET_ID, "betty")).willReturn(0L);
+		List<PetType> list = new ArrayList<PetType>();
+		PetType pt = new PetType();
+		pt.setName("hamster");
+		list.add(pt);
+		given(petTypeRepository.findPetTypes()).willReturn(list);
 	}
 
 	@Test
@@ -122,6 +151,7 @@ class PetControllerTests {
 
 		@Test
 		void processCreationFormWithDuplicateName() throws Exception {
+			given(petService.countByOwnerIdAndName(TEST_OWNER_ID, "petty")).willReturn(1L);
 			mockMvc
 				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID).param("name", "petty")
 					.param("birthDate", "2015-02-12"))
@@ -163,14 +193,12 @@ class PetControllerTests {
 		}
 
 		@Test
-		void processCreationFormWithDataIntegrityViolation() throws Exception {
-			given(owners.saveAndFlush(any(Owner.class)))
-				.willThrow(new DataIntegrityViolationException("Duplicate key: unique_owner_pet_name"));
+		void processCreationFormWithDataIntegrityViolation() throws Exception, DuplicatePetNameException {
+			doThrow(new DuplicatePetNameException()).when(petService).addPet(anyInt(), any(Pet.class));
 			mockMvc
 				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID).param("name", "Betty")
 					.param("type", "hamster")
 					.param("birthDate", "2015-02-12"))
-				.andExpect(model().attributeHasNoErrors("owner"))
 				.andExpect(model().attributeHasErrors("pet"))
 				.andExpect(model().attributeHasFieldErrors("pet", "name"))
 				.andExpect(model().attributeHasFieldErrorCode("pet", "name", "duplicate"))
@@ -190,6 +218,7 @@ class PetControllerTests {
 
 	@Test
 	void processUpdateFormSuccess() throws Exception {
+
 		mockMvc
 			.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID).param("name", "Betty")
 				.param("type", "hamster")
@@ -215,7 +244,8 @@ class PetControllerTests {
 	class ProcessUpdateFormHasErrors {
 
 		@Test
-		void processUpdateFormWithDuplicateName() throws Exception {
+		void processUpdateFormWithDuplicateName() throws Exception, DuplicatePetNameException {
+			doThrow(new DuplicatePetNameException()).when(petService).updatePetDetails(anyInt(), any(Pet.class));
 			mockMvc
 				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID + 1)
 					.param("name", "petty")
@@ -254,14 +284,12 @@ class PetControllerTests {
 		}
 
 		@Test
-		void processUpdateFormWithDataIntegrityViolation() throws Exception {
-			given(owners.saveAndFlush(any(Owner.class)))
-				.willThrow(new DataIntegrityViolationException("Duplicate key: unique_owner_pet_name"));
+		void processUpdateFormWithDataIntegrityViolation() throws Exception, DuplicatePetNameException {
+			doThrow(new DuplicatePetNameException()).when(petService).updatePetDetails(anyInt(), any(Pet.class));
 			mockMvc
 				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID).param("name", "Betty")
 					.param("type", "hamster")
 					.param("birthDate", "2015-02-12"))
-				.andExpect(model().attributeHasNoErrors("owner"))
 				.andExpect(model().attributeHasErrors("pet"))
 				.andExpect(model().attributeHasFieldErrors("pet", "name"))
 				.andExpect(model().attributeHasFieldErrorCode("pet", "name", "duplicate"))

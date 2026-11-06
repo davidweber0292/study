@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+th:replace="~{fragments/layout :: layout (~{::body},'error')}">
+<body>
+
+<h2 th:text="#{accessDenied}">Access denied</h2>
+
+<div class="alert alert-warning">
+Only veterinarians are allowed to create visits.
+</div>
+
+<button class="btn btn-default" onclick="history.back()"  th:text="#{back}" > Back </button>
+
+</body>
+</html>
