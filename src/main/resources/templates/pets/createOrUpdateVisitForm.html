@@ -32,15 +32,12 @@
       <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
       <input th:replace="~{fragments/inputField :: input ('Date', 'date', 'date')}" />
       <input th:replace="~{fragments/inputField :: input ('Description', 'description', 'text')}" />
-      <label for="vet" th::text="#{vet}+':'">Veteranian:</label>
-      <select id="vet" th:field="*{vet}">
+      <label for="vetId" th::text="#{vet}+':'">Veterinarian:</label>
+      <select id="vetId" th:field="*{vetId}">
         <option value="" disabled selected th::text="#{choose}">-- Choose --</option>
-        <option th:each="v : ${vets}"
-                th:value="${v.id}"
-                th:text="${v.firstName +' '+ v.lastName}">
-        </option>
+        <option th:each="vet : ${vets}" th:value="${vet.id}" th:text="${vet.firstName + ' ' + vet.lastName}"> </option>
       </select>
-      <span class="text-danger" th:if="${#fields.hasErrors('vet')}" th:errors="*{vet}"></span>
+      <span class="text-danger" th:if="${#fields.hasErrors('vetId')}" th:errors="*{vetId}"></span>
     </div>
 
     <div class="form-group">
@@ -52,21 +49,6 @@
   </form>
 
   <br />
-  <b th:text="#{previousVisits}">Previous Visits</b>
-  <table class="table table-striped">
-    <tr>
-      <th th:text="#{date}">Date</th>
-      <th th:text="#{description}">Description</th>
-      <th th:text="#{vet}">Veterinarian</th>
-    </tr>
-    <tr th:if="${!visit['new']}" th:each="visit : ${pet.visits}">
-      <td th:text="${#temporals.format(visit.date, 'yyyy-MM-dd')}"></td>
-      <td th:text=" ${visit.description}"></td>
-      <td><span th:if="${visit.vet}" th:text="${visit?.vet?.firstName+' '+visit?.vet?.lastName}"></span>
-        <span th:unless="${visit.vet}" th:text="#{noVetAssigned}"></span>
-      </td>
-    </tr>
-  </table>
 
 </body>
 

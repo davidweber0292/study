@@ -9,6 +9,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.samples.petclinic.pet.Pet;
 import org.springframework.samples.petclinic.pet.PetRepository;
 import org.springframework.samples.petclinic.pet.PetService;
+import org.springframework.samples.petclinic.vet.VetService;
 import org.springframework.samples.petclinic.visit.Visit;
 import org.springframework.samples.petclinic.visit.VisitDto;
 import org.springframework.samples.petclinic.visit.VisitMapper;
@@ -30,16 +31,17 @@ public class VisitServiceTests {
 	@Mock
 	private PetRepository petRepository;
 
-	@Spy
-	private VisitMapper visitMapper = new VisitMapper();
-
-	;
-
 	@InjectMocks
 	private VisitServiceImpl visitService;
 
 	@Mock
+	private VisitMapper visitMapper;
+
+	@Mock
 	private PetService petService;
+
+	@Mock
+	private VetService vetService;
 
 	@Test
 	void shouldFindVisitsForPet() {
@@ -55,7 +57,12 @@ public class VisitServiceTests {
 		visit.setDescription("TestDescription");
 		visit.setDate(LocalDate.now());
 		visit.setId(1);
-		visit.setVet(vet);
+		visit.setVetId(1);
+
+		VisitDto dto = new VisitDto(1, "John Doe", LocalDate.now(), "TestDescription", List.of("Radiology"));
+
+		when(visitMapper.toDto(visit)).thenReturn(dto);
+
 		Pet pet = new Pet();
 		pet.addVisit(visit);
 
@@ -63,7 +70,7 @@ public class VisitServiceTests {
 
 		List<VisitDto> list = visitService.findVisitsForPet(1);
 		assertThat(list.size()).isEqualTo(1);
-		VisitDto dto = list.get(0);
+		dto = list.get(0);
 		assertThat(dto.description()).isEqualTo("TestDescription");
 		assertThat(dto.vetName()).isEqualTo("John Doe");
 		assertThat(dto.specialties()).containsExactly("Radiology");

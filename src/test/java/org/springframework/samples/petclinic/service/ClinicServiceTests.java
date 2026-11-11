@@ -19,6 +19,7 @@ package org.springframework.samples.petclinic.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import java.time.LocalDate;
 import java.util.Collection;
@@ -32,10 +33,10 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.samples.petclinic.owner.*;
-import org.springframework.samples.petclinic.pet.Pet;
-import org.springframework.samples.petclinic.pet.PetType;
-import org.springframework.samples.petclinic.pet.PetTypeRepository;
-import org.springframework.samples.petclinic.visit.Visit;
+import org.springframework.samples.petclinic.pet.*;
+import org.springframework.samples.petclinic.vet.VetService;
+import org.springframework.samples.petclinic.vet.VetServiceImpl;
+import org.springframework.samples.petclinic.visit.*;
 import org.springframework.samples.petclinic.vet.Vet;
 import org.springframework.samples.petclinic.vet.VetRepository;
 import org.springframework.test.context.ActiveProfiles;
@@ -70,6 +71,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @author Dave Syer
  */
 @DataJpaTest
+@Import({ VisitServiceImpl.class, PetServiceImpl.class, VisitMapper.class, VetServiceImpl.class })
 // Ensure that if the mysql profile is active we connect to the real database:
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = Replace.NONE)
@@ -83,7 +85,25 @@ class ClinicServiceTests {
 	protected PetTypeRepository types;
 
 	@Autowired
+	protected PetRepository petRepository;
+
+	@Autowired
 	protected VetRepository vets;
+
+	@Autowired
+	protected VisitMapper visitMapper;
+
+	@Autowired
+	protected PetService petService;
+
+	@Autowired
+	protected VetRepository vetRepository;
+
+	@Autowired
+	protected VisitService visitService;
+
+	@Autowired
+	protected VetService vetService;
 
 	private final Pageable pageable = Pageable.unpaged();
 
@@ -228,10 +248,9 @@ class ClinicServiceTests {
 		int found = pet7.getVisits().size();
 		Visit visit = new Visit();
 		visit.setDescription("test");
-		visit.setVet(optionalVet.get());
+		visit.setVetId(optionalVet.get().getId());
 
-		owner6.addVisit(pet7.getId(), visit);
-		this.owners.save(owner6);
+		visitService.addVisit(pet7.getId(), visit);
 
 		assertThat(pet7.getVisits()) //
 			.hasSize(found + 1) //
@@ -298,7 +317,7 @@ class ClinicServiceTests {
 		Optional<Vet> optionalVet = this.vets.findById(1);
 		Vet vet = optionalVet.get();
 		Visit visit = new Visit();
-		visit.setVet(vet);
+		visit.setVetId(vet.getId());
 		visit.setDate(LocalDate.now());
 		visit.setDescription("Description for visit");
 		Pet pet = owner.getPet("MyPetName");
@@ -312,8 +331,8 @@ class ClinicServiceTests {
 		Collection<Visit> visits = pet.getVisits();
 		assertThat(visits).isNotEmpty();
 		Visit visit2 = visits.iterator().next();
-		assertThat(visit2.getVet()).isNotNull();
-		assertThat(visit2.getVet()).isEqualTo(vet);
+		assertThat(visit2.getVetId()).isNotNull();
+		assertThat(visit2.getVetId()).isEqualTo(vet.getId());
 	}
 
 	@Test

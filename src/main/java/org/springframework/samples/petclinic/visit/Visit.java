@@ -44,10 +44,9 @@ public class Visit extends BaseEntity {
 	@Size(max = 255)
 	private String description;
 
+	@Column(name = "vet_id")
 	@NotNull(message = "Veterinarian is required")
-	@ManyToOne
-	@JoinColumn(name = "vet_id")
-	private Vet vet;
+	private Integer vetId;
 
 	/**
 	 * Creates a new instance of Visit for tomorrow
@@ -72,12 +71,12 @@ public class Visit extends BaseEntity {
 		this.description = description;
 	}
 
-	public Vet getVet() {
-		return this.vet;
+	public Integer getVetId() {
+		return vetId;
 	}
 
-	public void setVet(Vet vet) {
-		this.vet = vet;
+	public void setVetId(Integer vetId) {
+		this.vetId = vetId;
 	}
 
 }

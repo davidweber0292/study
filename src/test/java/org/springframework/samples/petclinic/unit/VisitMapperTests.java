@@ -1,6 +1,10 @@
 package org.springframework.samples.petclinic.unit;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.samples.petclinic.vet.VetService;
 import org.springframework.samples.petclinic.visit.Visit;
 import org.springframework.samples.petclinic.visit.VisitDto;
 import org.springframework.samples.petclinic.visit.VisitMapper;
@@ -10,10 +14,16 @@ import org.springframework.samples.petclinic.vet.Vet;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class VisitMapperTests {
+
+	@Mock
+	VetService vetService;
 
 	@Test
 	void shouldMapVisitToDto() {
@@ -29,8 +39,11 @@ public class VisitMapperTests {
 		visit.setDescription("TestDescription");
 		visit.setDate(LocalDate.now());
 		visit.setId(1);
-		visit.setVet(vet);
-		VisitMapper mapper = new VisitMapper();
+		visit.setVetId(1);
+
+		when(vetService.findById(1)).thenReturn(Optional.of(vet));
+
+		VisitMapper mapper = new VisitMapper(vetService);
 		VisitDto dto = mapper.toDto(visit);
 		assertThat(dto.description()).isEqualTo("TestDescription");
 		assertThat(dto.vetName()).isEqualTo("John Doe");

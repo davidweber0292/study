@@ -115,7 +115,7 @@ class VisitController {
 	// Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is
 	// called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
-	@PreAuthorize("hasAnyRole('OWNER', 'VET')")
+	@PreAuthorize("hasRole('OWNER')")
 	public String processNewVisitForm(@ModelAttribute Pet pet, @PathVariable int petId,
 			@ModelAttribute @Valid Visit visit, BindingResult result, RedirectAttributes redirectAttributes,
 			Map<String, Object> model) {
