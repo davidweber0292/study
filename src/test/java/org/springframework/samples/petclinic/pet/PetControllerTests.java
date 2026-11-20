@@ -98,13 +98,12 @@ class PetControllerTests {
 		Owner owner = new Owner();
 		Pet pet = new Pet();
 		Pet dog = new Pet();
-		owner.addPet(pet);
-		owner.addPet(dog);
 		pet.setId(TEST_PET_ID);
 		dog.setId(TEST_PET_ID + 1);
 		pet.setName("petty");
 		dog.setName("doggy");
 		given(this.ownersService.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
+		given(this.pets.findByOwnerId(TEST_OWNER_ID)).willReturn(List.of(pet, dog));
 		given(this.pets.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(Optional.of(pet));
 		given(this.pets.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID + 1)).willReturn(Optional.of(dog));
 		given(pets.countByOwnerIdAndNameExcludingPetId(TEST_OWNER_ID, TEST_PET_ID, "betty")).willReturn(0L);

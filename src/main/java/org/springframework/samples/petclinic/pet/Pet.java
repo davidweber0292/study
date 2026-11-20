@@ -16,21 +16,16 @@
 package org.springframework.samples.petclinic.pet;
 
 import java.time.LocalDate;
-import java.util.*;
 
+import jakarta.validation.constraints.NotNull;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.samples.petclinic.model.NamedEntity;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
-import org.springframework.samples.petclinic.visit.Visit;
 
 /**
  * Simple business object representing a pet.
@@ -52,10 +47,14 @@ public class Pet extends NamedEntity {
 	@JoinColumn(name = "type_id")
 	private PetType type;
 
-	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-	@JoinColumn(name = "pet_id")
-	@OrderBy("date ASC")
-	private final Set<Visit> visits = new LinkedHashSet<>();
+	@Column(name = "owner_id")
+	@NotNull(message = "Owner is required")
+	private Integer ownerId;
+
+	// @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+	// @JoinColumn(name = "pet_id")
+	// @OrderBy("date ASC")
+	// private final Set<Visit> visits = new LinkedHashSet<>();
 
 	public void setBirthDate(LocalDate birthDate) {
 		this.birthDate = birthDate;
@@ -73,12 +72,16 @@ public class Pet extends NamedEntity {
 		this.type = type;
 	}
 
-	public List<Visit> getVisits() {
-		return new ArrayList<>(this.visits);
+	public Integer getOwnerId() {
+		return ownerId;
 	}
 
-	public void addVisit(Visit visit) {
-		this.visits.add(visit);
+	public void setOwnerId(Integer ownerId) {
+		this.ownerId = ownerId;
 	}
+
+	/*
+	 * public List<Visit> getVisits() { return new ArrayList<>(this.visits); }
+	 */
 
 }

@@ -2,6 +2,8 @@ package org.springframework.samples.petclinic.owner;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.samples.petclinic.pet.Pet;
+import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,8 +14,11 @@ public class OwnerServiceImpl implements OwnerService {
 
 	private final OwnerRepository ownerRepository;
 
-	public OwnerServiceImpl(OwnerRepository ownerRepository) {
+	private final PetService petService;
+
+	public OwnerServiceImpl(OwnerRepository ownerRepository, PetService petService) {
 		this.ownerRepository = ownerRepository;
+		this.petService = petService;
 	}
 
 	@Override
@@ -29,6 +34,12 @@ public class OwnerServiceImpl implements OwnerService {
 	@Override
 	public void save(Owner owner) {
 		ownerRepository.save(owner);
+	}
+
+	@Override
+	public void addPet(Integer ownerId, Pet pet) {
+		pet.setOwnerId(ownerId);
+		petService.save(pet);
 	}
 
 	@Override

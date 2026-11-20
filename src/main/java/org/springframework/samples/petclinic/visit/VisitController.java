@@ -89,8 +89,7 @@ class VisitController {
 					"Pet with id " + petId + " not found for owner with id " + ownerId + "."));
 
 		model.put("pet", pet);
-
-		return visitService.initializeVisit(pet.getId());
+		return new Visit();
 	}
 
 	@ModelAttribute("owner")

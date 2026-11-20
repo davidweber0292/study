@@ -27,6 +27,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 
 /**
  * @author Juergen Hoeller
@@ -71,6 +72,11 @@ class PetController {
 		return pet;
 	}
 
+	@ModelAttribute("pets")
+	public Collection<Pet> findPets(@PathVariable("ownerId") int ownerId) {
+		return petService.findByOwnerId(ownerId);
+	}
+
 	@InitBinder("owner")
 	public void initOwnerBinder(WebDataBinder dataBinder) {
 		dataBinder.setDisallowedFields("id", "*.id");
@@ -91,8 +97,6 @@ class PetController {
 
 	@GetMapping("/pets/new")
 	public String initCreationForm(Owner owner) {
-		Pet pet = new Pet();
-		owner.addPet(pet);
 		return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
 	}
 

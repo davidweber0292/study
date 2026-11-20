@@ -48,6 +48,10 @@ public class Visit extends BaseEntity {
 	@NotNull(message = "Veterinarian is required")
 	private Integer vetId;
 
+	@Column(name = "pet_id")
+	@NotNull(message = "Pet is required")
+	private Integer petId;
+
 	/**
 	 * Creates a new instance of Visit for tomorrow
 	 */
@@ -77,6 +81,14 @@ public class Visit extends BaseEntity {
 
 	public void setVetId(Integer vetId) {
 		this.vetId = vetId;
+	}
+
+	public Integer getPetId() {
+		return petId;
+	}
+
+	public void setPetId(Integer petId) {
+		this.petId = petId;
 	}
 
 }

@@ -32,6 +32,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
 import org.springframework.samples.petclinic.owner.OwnerService;
+import org.springframework.samples.petclinic.pet.DuplicatePetNameException;
 import org.springframework.samples.petclinic.pet.Pet;
 import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.samples.petclinic.vet.VetRepository;
@@ -82,15 +83,14 @@ class VisitControllerTests {
 	private VetRepository vets;
 
 	@BeforeEach
-	void init() {
+	void init() throws DuplicatePetNameException {
 		Owner owner = new Owner();
 		Pet pet = new Pet();
-		owner.addPet(pet);
+		petService.addPet(TEST_OWNER_ID, pet);
 		pet.setId(TEST_PET_ID);
 		given(this.ownerService.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
 		given(this.petService.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(Optional.of(pet));
 		Visit visit = new Visit();
-		given(this.visitService.initializeVisit(TEST_PET_ID)).willReturn(visit);
 	}
 
 	@Test

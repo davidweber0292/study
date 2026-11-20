@@ -22,6 +22,8 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.samples.petclinic.pet.Pet;
+import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -47,8 +49,11 @@ class OwnerController {
 
 	private final OwnerService ownerService;
 
-	public OwnerController(OwnerService ownerService) {
+	private final PetService petService;
+
+	OwnerController(OwnerService ownerService, PetService petService) {
 		this.ownerService = ownerService;
+		this.petService = petService;
 	}
 
 	@InitBinder
@@ -176,7 +181,9 @@ class OwnerController {
 		Owner owner = this.ownerService.findById(ownerId)
 			.orElseThrow(() -> new IllegalArgumentException(
 					"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
+		List<Pet> pets = petService.findByOwnerId(ownerId);
 		mav.addObject(owner);
+		mav.addObject("pets", pets);
 		return mav;
 	}
 

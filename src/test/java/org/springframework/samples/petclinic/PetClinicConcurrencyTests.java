@@ -23,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
+import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -44,6 +45,9 @@ public class PetClinicConcurrencyTests {
 	@Autowired
 	Environment env;
 
+	@Autowired
+	private PetService petService;
+
 	@Test
 	void checkProfile() {
 		System.out.println(Arrays.toString(env.getActiveProfiles()));
@@ -56,11 +60,12 @@ public class PetClinicConcurrencyTests {
 		assertThat(initialOwnerOpt).isPresent();
 		Owner owner = initialOwnerOpt.get();
 
-		int initialPetCount = owner.getPets().size();
+		int initialPetCount = petService.findByOwnerId(ownerId).size();
 		String duplicatePetName = "ConcurrencyTestPet";
 
 		// Ensure duplicate pet name does not exist yet
-		assertThat(owner.getPet(duplicatePetName)).isNull();
+
+		assertThat(petService.countByOwnerIdAndName(ownerId, duplicatePetName)).isEqualTo(0);
 
 		RestTemplate template = restTemplateBuilder.baseUri("http://localhost:" + port).build();
 
@@ -124,7 +129,7 @@ public class PetClinicConcurrencyTests {
 		}
 
 		Owner updatedOwner = ownerRepository.findById(ownerId).get();
-		int newPetCount = updatedOwner.getPets().size();
+		int newPetCount = petService.findByOwnerId(ownerId).size();
 
 		System.out.println("--- Concurrency Test Assertions ---");
 		System.out.println("Successful additions: " + successCount.get());
@@ -136,7 +141,7 @@ public class PetClinicConcurrencyTests {
 		assertThat(successCount.get()).isEqualTo(1);
 		assertThat(newPetCount).isEqualTo(initialPetCount + 1);
 
-		long countWithDuplicateName = updatedOwner.getPets()
+		long countWithDuplicateName = petService.findByOwnerId(ownerId)
 			.stream()
 			.filter(p -> duplicatePetName.equalsIgnoreCase(p.getName()))
 			.count();

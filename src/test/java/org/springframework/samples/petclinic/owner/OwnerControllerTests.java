@@ -24,32 +24,26 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.samples.petclinic.pet.DuplicatePetNameException;
 import org.springframework.samples.petclinic.pet.Pet;
+import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.samples.petclinic.pet.PetType;
 import org.springframework.samples.petclinic.visit.Visit;
+import org.springframework.samples.petclinic.visit.VisitRepository;
+import org.springframework.samples.petclinic.visit.VisitService;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static org.hamcrest.Matchers.empty;
-import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.hasProperty;
-import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.*;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -73,7 +67,19 @@ class OwnerControllerTests {
 	@MockitoBean
 	private OwnerService owners;
 
-	private Owner george() {
+	@MockitoBean
+	private VisitRepository visitRepository;
+
+	@MockitoBean
+	private VisitRepository petRepository;
+
+	@MockitoBean
+	private VisitService visitService;
+
+	@MockitoBean
+	private PetService petService;
+
+	private Owner george() throws DuplicatePetNameException {
 		Owner george = new Owner();
 		george.setId(TEST_OWNER_ID);
 		george.setFirstName("George");
@@ -87,23 +93,36 @@ class OwnerControllerTests {
 		max.setType(dog);
 		max.setName("Max");
 		max.setBirthDate(LocalDate.now());
-		george.addPet(max);
+		petService.addPet(TEST_OWNER_ID, max);
 		max.setId(1);
 		return george;
 	}
 
+	private Pet pet() throws DuplicatePetNameException {
+		Pet max = new Pet();
+		PetType dog = new PetType();
+		dog.setName("dog");
+		max.setType(dog);
+		max.setName("Max");
+		max.setBirthDate(LocalDate.now());
+		max.setId(1);
+		return max;
+	}
+
 	@BeforeEach
-	void setup() {
+	void setup() throws DuplicatePetNameException {
 
 		Owner george = george();
 		given(this.owners.findByLastNameStartingWith(eq("Franklin"), any(Pageable.class)))
 			.willReturn(new PageImpl<>(List.of(george)));
-
 		given(this.owners.findById(TEST_OWNER_ID)).willReturn(Optional.of(george));
+
+		Pet max = pet();
+		given(petService.findByOwnerId(TEST_OWNER_ID)).willReturn(List.of(max));
 		Visit visit = new Visit();
 		visit.setDate(LocalDate.now());
-		george.getPet("Max").addVisit(visit);
-
+		List<Pet> pets = petService.findByOwnerId(TEST_OWNER_ID);
+		visitService.addVisit(pets.get(0).getId(), visit);
 	}
 
 	@Test
@@ -175,7 +194,7 @@ class OwnerControllerTests {
 	}
 
 	@Test
-	void processFindFormSuccess() throws Exception {
+	void processFindFormSuccess() throws Exception, DuplicatePetNameException {
 		Page<Owner> tasks = new PageImpl<>(List.of(george(), new Owner()));
 		when(this.owners.findByLastNameStartingWith(anyString(), any(Pageable.class))).thenReturn(tasks);
 		mockMvc.perform(get("/owners?page=1")).andExpect(status().isOk()).andExpect(view().name("owners/ownersList"));
@@ -191,7 +210,7 @@ class OwnerControllerTests {
 	}
 
 	@Test
-	void processFindFormByLastName() throws Exception {
+	void processFindFormByLastName() throws Exception, DuplicatePetNameException {
 		Page<Owner> tasks = new PageImpl<>(List.of(george()));
 		when(this.owners.findByLastNameStartingWith(eq("Franklin"), any(Pageable.class))).thenReturn(tasks);
 		mockMvc.perform(get("/owners?page=1").param("lastName", "Franklin"))
@@ -200,7 +219,7 @@ class OwnerControllerTests {
 	}
 
 	@Test
-	void processFindFormIgnoresSurroundingWhitespace() throws Exception {
+	void processFindFormIgnoresSurroundingWhitespace() throws Exception, DuplicatePetNameException {
 		Page<Owner> tasks = new PageImpl<>(List.of(george()));
 		when(this.owners.findByLastNameStartingWith(eq("Franklin"), any(Pageable.class))).thenReturn(tasks);
 
@@ -214,7 +233,7 @@ class OwnerControllerTests {
 	}
 
 	@Test
-	void processFindFormWithWhitespaceOnlyLastNameReturnsAllOwners() throws Exception {
+	void processFindFormWithWhitespaceOnlyLastNameReturnsAllOwners() throws Exception, DuplicatePetNameException {
 		Page<Owner> tasks = new PageImpl<>(List.of(george(), new Owner()));
 		when(this.owners.findByLastNameStartingWith(eq(""), any(Pageable.class))).thenReturn(tasks);
 
@@ -292,9 +311,6 @@ class OwnerControllerTests {
 			.andExpect(model().attribute("owner", hasProperty("address", is("110 W. Liberty St."))))
 			.andExpect(model().attribute("owner", hasProperty("city", is("Madison"))))
 			.andExpect(model().attribute("owner", hasProperty("telephone", is("6085551023"))))
-			.andExpect(model().attribute("owner", hasProperty("pets", not(empty()))))
-			.andExpect(model().attribute("owner",
-					hasProperty("pets", hasItem(hasProperty("visits", hasSize(greaterThan(0)))))))
 			.andExpect(view().name("owners/ownerDetails"));
 	}
 

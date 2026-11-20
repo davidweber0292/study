@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -30,6 +31,11 @@ public class PetServiceImpl implements PetService {
 	}
 
 	@Override
+	public List<Pet> findByOwnerId(int ownerId) {
+		return petRepository.findByOwnerId(ownerId);
+	}
+
+	@Override
 	public long countByOwnerIdAndName(Integer ownerId, String name) {
 		return petRepository.countByOwnerIdAndName(ownerId, name);
 	}
@@ -38,9 +44,8 @@ public class PetServiceImpl implements PetService {
 		if (StringUtils.hasText(pet.getName()) && countByOwnerIdAndName(ownerId, pet.getName()) > 0) {
 			throw new DuplicatePetNameException();
 		}
-		Owner owner = owners.findById(ownerId).orElseThrow();
-		owner.addPet(pet);
-		owners.save(owner);
+		pet.setOwnerId(ownerId);
+		petRepository.save(pet);
 	}
 
 	public void updatePetDetails(int ownerId, Pet pet) throws DuplicatePetNameException {
@@ -50,17 +55,18 @@ public class PetServiceImpl implements PetService {
 		Owner owner = owners.findById(ownerId).orElseThrow();
 		Integer id = pet.getId();
 		Assert.state(id != null, "'pet.getId()' must not be null");
-		Pet existingPet = owner.getPet(id);
-		if (existingPet != null) {
+		Optional<Pet> optionalPet = petRepository.findByOwnerIdAndPetId(ownerId, id);
+		if (optionalPet.isPresent()) {
+			Pet existingPet = optionalPet.get();
 			// Update existing pet's properties
 			existingPet.setName(pet.getName());
 			existingPet.setBirthDate(pet.getBirthDate());
 			existingPet.setType(pet.getType());
 		}
 		else {
-			owner.addPet(pet);
+			pet.setOwnerId(ownerId);
 		}
-		this.owners.saveAndFlush(owner);
+		this.petRepository.save(pet);
 	}
 
 	@Override

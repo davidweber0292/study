@@ -10,10 +10,7 @@ import org.springframework.samples.petclinic.pet.Pet;
 import org.springframework.samples.petclinic.pet.PetRepository;
 import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.samples.petclinic.vet.VetService;
-import org.springframework.samples.petclinic.visit.Visit;
-import org.springframework.samples.petclinic.visit.VisitDto;
-import org.springframework.samples.petclinic.visit.VisitMapper;
-import org.springframework.samples.petclinic.visit.VisitServiceImpl;
+import org.springframework.samples.petclinic.visit.*;
 import org.springframework.samples.petclinic.vet.Specialty;
 import org.springframework.samples.petclinic.vet.Vet;
 
@@ -30,6 +27,9 @@ public class VisitServiceTests {
 
 	@Mock
 	private PetRepository petRepository;
+
+	@Mock
+	private VisitRepository visitRepository;
 
 	@InjectMocks
 	private VisitServiceImpl visitService;
@@ -64,8 +64,9 @@ public class VisitServiceTests {
 		when(visitMapper.toDto(visit)).thenReturn(dto);
 
 		Pet pet = new Pet();
-		pet.addVisit(visit);
+		visitService.addVisit(1, visit);
 
+		when(visitRepository.findByPetId(1)).thenReturn(List.of(visit));
 		when(petService.findById(1)).thenReturn(Optional.of(pet));
 
 		List<VisitDto> list = visitService.findVisitsForPet(1);
