@@ -4,29 +4,22 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.samples.petclinic.pet.Pet;
-import org.springframework.samples.petclinic.pet.PetRepository;
-import org.springframework.samples.petclinic.pet.PetService;
-import org.springframework.samples.petclinic.vet.VetService;
-import org.springframework.samples.petclinic.visit.*;
+import org.springframework.samples.petclinic.pet.PetClient;
+import org.springframework.samples.petclinic.pet.PetDto;
 import org.springframework.samples.petclinic.vet.Specialty;
 import org.springframework.samples.petclinic.vet.Vet;
+import org.springframework.samples.petclinic.visit.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class VisitServiceTests {
-
-	@Mock
-	private PetRepository petRepository;
 
 	@Mock
 	private VisitRepository visitRepository;
@@ -36,12 +29,6 @@ public class VisitServiceTests {
 
 	@Mock
 	private VisitMapper visitMapper;
-
-	@Mock
-	private PetService petService;
-
-	@Mock
-	private VetService vetService;
 
 	@Test
 	void shouldFindVisitsForPet() {
@@ -63,11 +50,10 @@ public class VisitServiceTests {
 
 		when(visitMapper.toDto(visit)).thenReturn(dto);
 
-		Pet pet = new Pet();
+		PetDto pet = new PetDto(1, 1, "", null, null);
 		visitService.addVisit(1, visit);
 
 		when(visitRepository.findByPetId(1)).thenReturn(List.of(visit));
-		when(petService.findById(1)).thenReturn(Optional.of(pet));
 
 		List<VisitDto> list = visitService.findVisitsForPet(1);
 		assertThat(list.size()).isEqualTo(1);

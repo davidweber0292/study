@@ -37,6 +37,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.validation.BindingResult;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -55,7 +57,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author Wick Dynex
  */
 @WebMvcTest(value = PetController.class,
-		includeFilters = @ComponentScan.Filter(value = PetTypeFormatter.class, type = FilterType.ASSIGNABLE_TYPE))
+		includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE))
 @DisabledInNativeImage
 @DisabledInAotMode
 class PetControllerTests {
@@ -77,56 +79,41 @@ class PetControllerTests {
 	private PetTypeService types;
 
 	@MockitoBean
-	private PetTypeRepository repoTypes;
-
-	@MockitoBean
-	private PetService pets;
-
-	@Autowired
-	private PetTypeRepository petTypeRepository;
-
-	@Autowired
-	private PetService petService;
+	private PetClient pets;
 
 	@BeforeEach
 	void setup() {
-		PetType cat = new PetType();
-		cat.setId(3);
-		cat.setName("hamster");
-		given(this.types.findPetTypes()).willReturn(List.of(cat));
+		PetTypeDto cat = new PetTypeDto(3, "hamster");
 
 		Owner owner = new Owner();
-		Pet pet = new Pet();
-		Pet dog = new Pet();
-		pet.setId(TEST_PET_ID);
-		dog.setId(TEST_PET_ID + 1);
-		pet.setName("petty");
-		dog.setName("doggy");
+		PetDto pet = new PetDto(TEST_PET_ID, TEST_OWNER_ID, "petty", null, new PetTypeDto(1, "hamster"));
+		PetDto dog = new PetDto(TEST_PET_ID + 1, TEST_OWNER_ID, "doggy", null, new PetTypeDto(1, "dog"));
 		given(this.ownersService.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
 		given(this.pets.findByOwnerId(TEST_OWNER_ID)).willReturn(List.of(pet, dog));
-		given(this.pets.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(Optional.of(pet));
-		given(this.pets.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID + 1)).willReturn(Optional.of(dog));
-		given(pets.countByOwnerIdAndNameExcludingPetId(TEST_OWNER_ID, TEST_PET_ID, "betty")).willReturn(0L);
-		List<PetType> list = new ArrayList<PetType>();
-		PetType pt = new PetType();
-		pt.setName("hamster");
+		given(this.pets.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(pet);
+		given(this.pets.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID + 1)).willReturn(dog);
+		given(pets.countByOwnerIdAndName(TEST_OWNER_ID, "betty")).willReturn(1);
+		given(pets.countByOwnerIdAndNameExcludingPetId(TEST_OWNER_ID, TEST_PET_ID, "betty")).willReturn(0);
+		given(pets.countByOwnerIdAndNameExcludingPetId(TEST_OWNER_ID, TEST_PET_ID + 1, "petty")).willReturn(1);
+		List<PetTypeDto> list = new ArrayList<PetTypeDto>();
+		PetTypeDto pt = new PetTypeDto(1, "hamster");
 		list.add(pt);
-		given(petTypeRepository.findPetTypes()).willReturn(list);
+		given(pets.getPetTypes()).willReturn(list);
 	}
 
 	@Test
 	void initCreationForm() throws Exception {
-		mockMvc.perform(get("/owners/{ownerId}/pets/new", TEST_OWNER_ID))
+		mockMvc.perform(get("/owners/{ownerId}/pets/new", TEST_OWNER_ID).param("type.name", "hamster"))
 			.andExpect(status().isOk())
 			.andExpect(view().name("pets/createOrUpdatePetForm"))
-			.andExpect(model().attributeExists("pet"));
+			.andExpect(model().attributeExists("petDto"));
 	}
 
 	@Test
 	void processCreationFormSuccess() throws Exception {
 		mockMvc
 			.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID).param("name", "Betty")
-				.param("type", "hamster")
+				.param("type.name", "hamster")
 				.param("birthDate", "2015-02-12"))
 			.andExpect(status().is3xxRedirection())
 			.andExpect(view().name("redirect:/owners/{ownerId}"));
@@ -141,23 +128,23 @@ class PetControllerTests {
 				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID).param("name", "\t \n")
 					.param("birthDate", "2015-02-12"))
 				.andExpect(model().attributeHasNoErrors("owner"))
-				.andExpect(model().attributeHasErrors("pet"))
-				.andExpect(model().attributeHasFieldErrors("pet", "name"))
-				.andExpect(model().attributeHasFieldErrorCode("pet", "name", "required"))
+				.andExpect(model().attributeHasErrors("petDto"))
+				.andExpect(model().attributeHasFieldErrors("petDto", "name"))
+				.andExpect(model().attributeHasFieldErrorCode("petDto", "name", "required"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("pets/createOrUpdatePetForm"));
 		}
 
 		@Test
 		void processCreationFormWithDuplicateName() throws Exception {
-			given(petService.countByOwnerIdAndName(TEST_OWNER_ID, "petty")).willReturn(1L);
+			given(pets.countByOwnerIdAndName(TEST_OWNER_ID, "petty")).willReturn(1);
 			mockMvc
 				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID).param("name", "petty")
 					.param("birthDate", "2015-02-12"))
 				.andExpect(model().attributeHasNoErrors("owner"))
-				.andExpect(model().attributeHasErrors("pet"))
-				.andExpect(model().attributeHasFieldErrors("pet", "name"))
-				.andExpect(model().attributeHasFieldErrorCode("pet", "name", "duplicate"))
+				.andExpect(model().attributeHasErrors("petDto"))
+				.andExpect(model().attributeHasFieldErrors("petDto", "name"))
+				.andExpect(model().attributeHasFieldErrorCode("petDto", "name", "duplicate"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("pets/createOrUpdatePetForm"));
 		}
@@ -165,12 +152,13 @@ class PetControllerTests {
 		@Test
 		void processCreationFormWithMissingPetType() throws Exception {
 			mockMvc
-				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID).param("name", "Betty")
+				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID)
+					.param("name", "Betty")
 					.param("birthDate", "2015-02-12"))
 				.andExpect(model().attributeHasNoErrors("owner"))
-				.andExpect(model().attributeHasErrors("pet"))
-				.andExpect(model().attributeHasFieldErrors("pet", "type"))
-				.andExpect(model().attributeHasFieldErrorCode("pet", "type", "required"))
+				.andExpect(model().attributeHasErrors("petDto"))
+				.andExpect(model().attributeHasFieldErrors("petDto", "type.name"))
+				.andExpect(model().attributeHasFieldErrorCode("petDto", "type.name", "required"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("pets/createOrUpdatePetForm"));
 		}
@@ -184,23 +172,24 @@ class PetControllerTests {
 				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID).param("name", "Betty")
 					.param("birthDate", futureBirthDate))
 				.andExpect(model().attributeHasNoErrors("owner"))
-				.andExpect(model().attributeHasErrors("pet"))
-				.andExpect(model().attributeHasFieldErrors("pet", "birthDate"))
-				.andExpect(model().attributeHasFieldErrorCode("pet", "birthDate", "typeMismatch.birthDate"))
+				.andExpect(model().attributeHasErrors("petDto"))
+				.andExpect(model().attributeHasFieldErrors("petDto", "birthDate"))
+				.andExpect(model().attributeHasFieldErrorCode("petDto", "birthDate", "typeMismatch.birthDate"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("pets/createOrUpdatePetForm"));
 		}
 
 		@Test
 		void processCreationFormWithDataIntegrityViolation() throws Exception, DuplicatePetNameException {
-			doThrow(new DuplicatePetNameException()).when(petService).addPet(anyInt(), any(Pet.class));
+			doThrow(new DuplicatePetNameException()).when(pets).addPet(anyInt(), any(PetDto.class));
 			mockMvc
-				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID).param("name", "Betty")
-					.param("type", "hamster")
+				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID)
+					.param("name", "betty")
+					.param("type.name", "hamster")
 					.param("birthDate", "2015-02-12"))
-				.andExpect(model().attributeHasErrors("pet"))
-				.andExpect(model().attributeHasFieldErrors("pet", "name"))
-				.andExpect(model().attributeHasFieldErrorCode("pet", "name", "duplicate"))
+				.andExpect(model().attributeHasErrors("petDto"))
+				.andExpect(model().attributeHasFieldErrors("petDto", "name"))
+				.andExpect(model().attributeHasFieldErrorCode("petDto", "name", "duplicate"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("pets/createOrUpdatePetForm"));
 		}
@@ -209,7 +198,7 @@ class PetControllerTests {
 		void initUpdateForm() throws Exception {
 			mockMvc.perform(get("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID))
 				.andExpect(status().isOk())
-				.andExpect(model().attributeExists("pet"))
+				.andExpect(model().attributeExists("petDto"))
 				.andExpect(view().name("pets/createOrUpdatePetForm"));
 		}
 
@@ -220,7 +209,7 @@ class PetControllerTests {
 
 		mockMvc
 			.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID).param("name", "Betty")
-				.param("type", "hamster")
+				.param("type.name", "hamster")
 				.param("birthDate", "2015-02-12"))
 			.andExpect(status().is3xxRedirection())
 			.andExpect(view().name("redirect:/owners/{ownerId}"));
@@ -233,7 +222,7 @@ class PetControllerTests {
 																														// as
 																														// existing
 																														// pet
-			.param("type", "hamster")
+			.param("type.name", "hamster")
 			.param("birthDate", "2015-02-12"))
 			.andExpect(status().is3xxRedirection())
 			.andExpect(view().name("redirect:/owners/{ownerId}"));
@@ -244,16 +233,17 @@ class PetControllerTests {
 
 		@Test
 		void processUpdateFormWithDuplicateName() throws Exception, DuplicatePetNameException {
-			doThrow(new DuplicatePetNameException()).when(petService).updatePetDetails(anyInt(), any(Pet.class));
+			doThrow(new DuplicatePetNameException()).when(pets).updatePetDetails(anyInt(), any(PetDto.class));
 			mockMvc
 				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID + 1)
+					.param("id", "2")
 					.param("name", "petty")
-					.param("type", "hamster")
+					.param("type.name", "hamster")
 					.param("birthDate", "2015-02-12"))
 				.andExpect(model().attributeHasNoErrors("owner"))
-				.andExpect(model().attributeHasErrors("pet"))
-				.andExpect(model().attributeHasFieldErrors("pet", "name"))
-				.andExpect(model().attributeHasFieldErrorCode("pet", "name", "duplicate"))
+				.andExpect(model().attributeHasErrors("petDto"))
+				.andExpect(model().attributeHasFieldErrors("petDto", "name"))
+				.andExpect(model().attributeHasFieldErrorCode("petDto", "name", "duplicate"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("pets/createOrUpdatePetForm"));
 		}
@@ -261,37 +251,42 @@ class PetControllerTests {
 		@Test
 		void processUpdateFormWithInvalidBirthDate() throws Exception {
 			mockMvc
-				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID).param("name", " ")
+				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID)
+					.param("id", "2")
+					.param("name", " ")
 					.param("birthDate", "2015/02/12"))
 				.andExpect(model().attributeHasNoErrors("owner"))
-				.andExpect(model().attributeHasErrors("pet"))
-				.andExpect(model().attributeHasFieldErrors("pet", "birthDate"))
-				.andExpect(model().attributeHasFieldErrorCode("pet", "birthDate", "typeMismatch"))
+				.andExpect(model().attributeHasErrors("petDto"))
+				.andExpect(model().attributeHasFieldErrors("petDto", "birthDate"))
+				.andExpect(model().attributeHasFieldErrorCode("petDto", "birthDate", "typeMismatch"))
 				.andExpect(view().name("pets/createOrUpdatePetForm"));
 		}
 
 		@Test
 		void processUpdateFormWithBlankName() throws Exception {
 			mockMvc
-				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID).param("name", "  ")
-					.param("birthDate", "2015-02-12"))
+				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID)
+				.param("name", "  ")
+				.param("birthDate", "2015-02-12"))
+
+
 				.andExpect(model().attributeHasNoErrors("owner"))
-				.andExpect(model().attributeHasErrors("pet"))
-				.andExpect(model().attributeHasFieldErrors("pet", "name"))
-				.andExpect(model().attributeHasFieldErrorCode("pet", "name", "required"))
+				.andExpect(model().attributeHasErrors("petDto"))
+				.andExpect(model().attributeHasFieldErrors("petDto", "name"))
+				.andExpect(model().attributeHasFieldErrorCode("petDto", "name", "required"))
 				.andExpect(view().name("pets/createOrUpdatePetForm"));
 		}
 
 		@Test
 		void processUpdateFormWithDataIntegrityViolation() throws Exception, DuplicatePetNameException {
-			doThrow(new DuplicatePetNameException()).when(petService).updatePetDetails(anyInt(), any(Pet.class));
+			doThrow(new DuplicatePetNameException()).when(pets).updatePetDetails(anyInt(), any(PetDto.class));
 			mockMvc
 				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID).param("name", "Betty")
-					.param("type", "hamster")
+					.param("type.name", "hamster")
 					.param("birthDate", "2015-02-12"))
-				.andExpect(model().attributeHasErrors("pet"))
-				.andExpect(model().attributeHasFieldErrors("pet", "name"))
-				.andExpect(model().attributeHasFieldErrorCode("pet", "name", "duplicate"))
+				.andExpect(model().attributeHasErrors("petDto"))
+				.andExpect(model().attributeHasFieldErrors("petDto", "name"))
+				.andExpect(model().attributeHasFieldErrorCode("petDto", "name", "duplicate"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("pets/createOrUpdatePetForm"));
 		}

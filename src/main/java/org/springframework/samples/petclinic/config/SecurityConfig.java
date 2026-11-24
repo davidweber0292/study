@@ -28,16 +28,18 @@ public class SecurityConfig {
 
 	@Bean
 	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-		http.authorizeHttpRequests(auth -> auth.requestMatchers("/css/**")
+		http.csrf(csrf -> csrf
+			.ignoringRequestMatchers("/api/**"))
+			.authorizeHttpRequests(auth -> auth.requestMatchers("/css/**")
 			.permitAll()
 			.requestMatchers("/webjars/**")
 			.permitAll()
-			.requestMatchers("/oups")
-			.permitAll()
-			.requestMatchers("/error")
-			.permitAll()
+			.requestMatchers("/oups").permitAll()
+			.requestMatchers("/error").permitAll()
 			.anyRequest()
-			.authenticated()).exceptionHandling(ex -> ex.accessDeniedPage("/403")).formLogin(Customizer.withDefaults());
+			.authenticated()).exceptionHandling(ex -> ex.accessDeniedPage("/403"))
+			.formLogin(Customizer.withDefaults())
+			.httpBasic(Customizer.withDefaults());;
 
 		return http.build();
 	}

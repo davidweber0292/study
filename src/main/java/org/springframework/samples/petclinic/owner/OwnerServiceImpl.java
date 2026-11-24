@@ -14,11 +14,8 @@ public class OwnerServiceImpl implements OwnerService {
 
 	private final OwnerRepository ownerRepository;
 
-	private final PetService petService;
-
-	public OwnerServiceImpl(OwnerRepository ownerRepository, PetService petService) {
+	public OwnerServiceImpl(OwnerRepository ownerRepository) {
 		this.ownerRepository = ownerRepository;
-		this.petService = petService;
 	}
 
 	@Override
@@ -34,12 +31,6 @@ public class OwnerServiceImpl implements OwnerService {
 	@Override
 	public void save(Owner owner) {
 		ownerRepository.save(owner);
-	}
-
-	@Override
-	public void addPet(Integer ownerId, Pet pet) {
-		pet.setOwnerId(ownerId);
-		petService.save(pet);
 	}
 
 	@Override

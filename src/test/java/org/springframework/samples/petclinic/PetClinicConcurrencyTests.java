@@ -16,13 +16,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.samples.petclinic.config.LocalPetClientConfig;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
+import org.springframework.samples.petclinic.pet.PetClient;
 import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.util.LinkedMultiValueMap;
@@ -30,6 +33,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@Import(LocalPetClientConfig.class)
 @ActiveProfiles("test")
 public class PetClinicConcurrencyTests {
 
@@ -46,7 +50,7 @@ public class PetClinicConcurrencyTests {
 	Environment env;
 
 	@Autowired
-	private PetService petService;
+	private PetClient petClient;
 
 	@Test
 	void checkProfile() {
@@ -58,15 +62,13 @@ public class PetClinicConcurrencyTests {
 		int ownerId = 1;
 		Optional<Owner> initialOwnerOpt = ownerRepository.findById(ownerId);
 		assertThat(initialOwnerOpt).isPresent();
-		Owner owner = initialOwnerOpt.get();
 
-		int initialPetCount = petService.findByOwnerId(ownerId).size();
+		int initialPetCount = petClient.findByOwnerId(ownerId).size();
 		String duplicatePetName = "ConcurrencyTestPet";
 
 		// Ensure duplicate pet name does not exist yet
 
-		assertThat(petService.countByOwnerIdAndName(ownerId, duplicatePetName)).isEqualTo(0);
-
+		assertThat(petClient.countByOwnerIdAndName(ownerId, duplicatePetName)).isEqualTo(0);
 		RestTemplate template = restTemplateBuilder.baseUri("http://localhost:" + port).build();
 
 		int threadCount = 2;
@@ -90,7 +92,7 @@ public class PetClinicConcurrencyTests {
 					MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
 					map.add("name", duplicatePetName);
 					map.add("birthDate", "2020-01-01");
-					map.add("type", "cat");
+					map.add("type.name", "cat");
 
 					HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(map, headers);
 
@@ -128,8 +130,7 @@ public class PetClinicConcurrencyTests {
 			executorService.shutdown();
 		}
 
-		Owner updatedOwner = ownerRepository.findById(ownerId).get();
-		int newPetCount = petService.findByOwnerId(ownerId).size();
+		int newPetCount = petClient.findByOwnerId(ownerId).size();
 
 		System.out.println("--- Concurrency Test Assertions ---");
 		System.out.println("Successful additions: " + successCount.get());
@@ -141,7 +142,7 @@ public class PetClinicConcurrencyTests {
 		assertThat(successCount.get()).isEqualTo(1);
 		assertThat(newPetCount).isEqualTo(initialPetCount + 1);
 
-		long countWithDuplicateName = petService.findByOwnerId(ownerId)
+		long countWithDuplicateName = petClient.findByOwnerId(ownerId)
 			.stream()
 			.filter(p -> duplicatePetName.equalsIgnoreCase(p.getName()))
 			.count();

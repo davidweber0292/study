@@ -16,6 +16,9 @@
 
 package org.springframework.samples.petclinic.pet;
 
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -40,11 +43,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DisabledInNativeImage
 class PetValidatorTests {
 
+	private Validator jakartaValidator;
 	private PetValidator petValidator;
 
-	private Pet pet;
+	private PetDto pet;
 
-	private PetType petType;
+	private PetTypeDto petType;
 
 	private Errors errors;
 
@@ -56,15 +60,17 @@ class PetValidatorTests {
 
 	@BeforeEach
 	void setUp() {
-		petValidator = new PetValidator();
-		pet = new Pet();
-		petType = new PetType();
+		ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+		jakartaValidator = factory.getValidator();
+		petValidator = new PetValidator(jakartaValidator);
+		pet = new PetDto(1,1,petName, petBirthDate, petType);
+		petType = new PetTypeDto(1, petTypeName);
 		errors = new MapBindingResult(new HashMap<>(), "pet");
 	}
 
 	@Test
 	void supportsPetClass() {
-		assertTrue(petValidator.supports(Pet.class));
+		assertTrue(petValidator.supports(PetDto.class));
 	}
 
 	@Test
@@ -74,10 +80,6 @@ class PetValidatorTests {
 
 	@Test
 	void validate() {
-		petType.setName(petTypeName);
-		pet.setName(petName);
-		pet.setType(petType);
-		pet.setBirthDate(petBirthDate);
 
 		petValidator.validate(pet, errors);
 
@@ -89,10 +91,7 @@ class PetValidatorTests {
 
 		@Test
 		void validateWithInvalidPetName() {
-			petType.setName(petTypeName);
-			pet.setName("");
-			pet.setType(petType);
-			pet.setBirthDate(petBirthDate);
+			pet = new PetDto(1,1,"", petBirthDate, petType);
 
 			petValidator.validate(pet, errors);
 
@@ -101,9 +100,7 @@ class PetValidatorTests {
 
 		@Test
 		void validateWithInvalidPetType() {
-			pet.setName(petName);
-			pet.setType(null);
-			pet.setBirthDate(petBirthDate);
+			pet = new PetDto(null,1,petName, petBirthDate, null);
 
 			petValidator.validate(pet, errors);
 
@@ -112,10 +109,7 @@ class PetValidatorTests {
 
 		@Test
 		void validateWithInvalidBirthDate() {
-			petType.setName(petTypeName);
-			pet.setName(petName);
-			pet.setType(petType);
-			pet.setBirthDate(null);
+			pet = new PetDto(1,1,petName, null, petType);
 
 			petValidator.validate(pet, errors);
 
@@ -124,10 +118,7 @@ class PetValidatorTests {
 
 		@Test
 		void validateWithLongPetName() {
-			petType.setName(petTypeName);
-			pet.setName("A".repeat(31));
-			pet.setType(petType);
-			pet.setBirthDate(petBirthDate);
+			pet = new PetDto(1,1,"A".repeat(31), petBirthDate, petType);
 
 			petValidator.validate(pet, errors);
 

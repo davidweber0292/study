@@ -15,8 +15,6 @@ public interface OwnerService {
 
 	void save(Owner owner);
 
-	void addPet(Integer ownerId, Pet pet);
-
 	Page<Owner> findByLastNameStartingWith(String lastName, Pageable pageable);
 
 }

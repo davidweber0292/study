@@ -38,8 +38,8 @@ public interface PetRepository extends JpaRepository<Pet, Integer> {
 				SELECT COUNT(*)
 				FROM pets
 				WHERE owner_id = ?
-				AND lower(name) = lower(?)
 				AND id <> ?
+				AND lower(name) = lower(?)
 			""", nativeQuery = true)
 	long countByOwnerIdAndNameExcludingPetId(Integer ownerId, Integer petId, String name);
 

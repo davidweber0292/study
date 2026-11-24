@@ -21,6 +21,8 @@ import java.util.Map;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerService;
 import org.springframework.samples.petclinic.pet.Pet;
+import org.springframework.samples.petclinic.pet.PetClient;
+import org.springframework.samples.petclinic.pet.PetDto;
 import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.samples.petclinic.vet.VetService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -49,16 +51,16 @@ class VisitController {
 
 	private final OwnerService ownerService;
 
-	private final PetService petService;
+	private final PetClient petClient;
 
 	private final VetService vetService;
 
 	private final VisitService visitService;
 
-	VisitController(OwnerService ownerService, PetService petService, VetService vetService,
-			VisitService visitService) {
+	VisitController(OwnerService ownerService, PetClient petClient, VetService vetService,
+					VisitService visitService) {
 		this.ownerService = ownerService;
-		this.petService = petService;
+		this.petClient = petClient;
 		this.vetService = vetService;
 		this.visitService = visitService;
 	}
@@ -84,9 +86,7 @@ class VisitController {
 	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
 			Map<String, Object> model) {
 
-		Pet pet = petService.findByOwnerIdAndPetId(ownerId, petId)
-			.orElseThrow(() -> new IllegalArgumentException(
-					"Pet with id " + petId + " not found for owner with id " + ownerId + "."));
+		PetDto pet = petClient.findByOwnerIdAndPetId(ownerId, petId);
 
 		model.put("pet", pet);
 		return new Visit();
@@ -115,7 +115,7 @@ class VisitController {
 	// called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
 	@PreAuthorize("hasRole('OWNER')")
-	public String processNewVisitForm(@ModelAttribute Pet pet, @PathVariable int petId,
+	public String processNewVisitForm(@PathVariable int petId,
 			@ModelAttribute @Valid Visit visit, BindingResult result, RedirectAttributes redirectAttributes,
 			Map<String, Object> model) {
 
@@ -124,7 +124,7 @@ class VisitController {
 			return "pets/createOrUpdateVisitForm";
 		}
 
-		visitService.addVisit(pet.getId(), visit);
+		visitService.addVisit(petId, visit);
 		redirectAttributes.addFlashAttribute("message", "Your visit has been booked");
 		return "redirect:/owners/{ownerId}";
 	}

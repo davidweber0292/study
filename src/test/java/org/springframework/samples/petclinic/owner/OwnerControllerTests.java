@@ -24,10 +24,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.samples.petclinic.pet.DuplicatePetNameException;
-import org.springframework.samples.petclinic.pet.Pet;
-import org.springframework.samples.petclinic.pet.PetService;
-import org.springframework.samples.petclinic.pet.PetType;
+import org.springframework.samples.petclinic.pet.*;
 import org.springframework.samples.petclinic.visit.Visit;
 import org.springframework.samples.petclinic.visit.VisitRepository;
 import org.springframework.samples.petclinic.visit.VisitService;
@@ -77,7 +74,7 @@ class OwnerControllerTests {
 	private VisitService visitService;
 
 	@MockitoBean
-	private PetService petService;
+	private PetClient petClient;
 
 	private Owner george() throws DuplicatePetNameException {
 		Owner george = new Owner();
@@ -93,7 +90,7 @@ class OwnerControllerTests {
 		max.setType(dog);
 		max.setName("Max");
 		max.setBirthDate(LocalDate.now());
-		petService.addPet(TEST_OWNER_ID, max);
+		petClient.addPet(TEST_OWNER_ID, PetDto.from(max));
 		max.setId(1);
 		return george;
 	}
@@ -118,11 +115,11 @@ class OwnerControllerTests {
 		given(this.owners.findById(TEST_OWNER_ID)).willReturn(Optional.of(george));
 
 		Pet max = pet();
-		given(petService.findByOwnerId(TEST_OWNER_ID)).willReturn(List.of(max));
+		given(petClient.findByOwnerId(TEST_OWNER_ID)).willReturn(List.of(PetDto.from(max)));
 		Visit visit = new Visit();
 		visit.setDate(LocalDate.now());
-		List<Pet> pets = petService.findByOwnerId(TEST_OWNER_ID);
-		visitService.addVisit(pets.get(0).getId(), visit);
+		List<PetDto> pets = petClient.findByOwnerId(TEST_OWNER_ID);
+		visitService.addVisit(pets.get(0).id(), visit);
 	}
 
 	@Test

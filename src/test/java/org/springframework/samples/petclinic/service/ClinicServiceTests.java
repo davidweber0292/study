@@ -72,7 +72,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * @author Dave Syer
  */
 @DataJpaTest
-@Import({ VisitServiceImpl.class, PetServiceImpl.class, VisitMapper.class, VetServiceImpl.class })
+@Import({ VisitServiceImpl.class, PetServiceImpl.class, PetTypeServiceImpl.class,VisitMapper.class, VetServiceImpl.class })
 // Ensure that if the mysql profile is active we connect to the real database:
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = Replace.NONE)
@@ -87,6 +87,9 @@ class ClinicServiceTests {
 
 	@Autowired
 	protected VetRepository vets;
+
+	@Autowired
+	protected PetTypeService petTypeService;
 
 	@Autowired
 	protected PetService petService;

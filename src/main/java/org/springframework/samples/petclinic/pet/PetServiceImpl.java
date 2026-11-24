@@ -1,6 +1,5 @@
 package org.springframework.samples.petclinic.pet;
 
-import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
@@ -15,14 +14,26 @@ public class PetServiceImpl implements PetService {
 	private final OwnerRepository owners;
 
 	private final PetRepository petRepository;
+	private final PetTypeRepository petTypeRepository;
+	private List<PetTypeDto>  petTypes;
 
-	public PetServiceImpl(OwnerRepository owners, PetRepository petRepository) {
+
+	public PetServiceImpl(OwnerRepository owners, PetRepository petRepository, PetTypeService petTypeService, PetTypeRepository petTypeRepository) {
 		this.owners = owners;
 		this.petRepository = petRepository;
+		this.petTypeRepository = petTypeRepository;
 	}
 
 	public Optional<Pet> findById(Integer petId) {
 		return petRepository.findById(petId);
+	}
+
+	@Override
+	public List<PetTypeDto> getPetTypes() {
+		if(petTypes == null) {
+			petTypes = petTypeRepository.findPetTypes().stream().map(PetTypeDto::from).toList();
+		}
+		return petTypes;
 	}
 
 	@Override
@@ -36,8 +47,8 @@ public class PetServiceImpl implements PetService {
 	}
 
 	@Override
-	public long countByOwnerIdAndName(Integer ownerId, String name) {
-		return petRepository.countByOwnerIdAndName(ownerId, name);
+	public int countByOwnerIdAndName(Integer ownerId, String name) {
+		return (int) petRepository.countByOwnerIdAndName(ownerId, name);
 	}
 
 	public void addPet(int ownerId, Pet pet) throws DuplicatePetNameException {
@@ -45,14 +56,14 @@ public class PetServiceImpl implements PetService {
 			throw new DuplicatePetNameException();
 		}
 		pet.setOwnerId(ownerId);
+		fixType(pet);
 		petRepository.save(pet);
 	}
 
 	public void updatePetDetails(int ownerId, Pet pet) throws DuplicatePetNameException {
-		if (countByOwnerIdAndName(ownerId, pet.getName()) > 0) {
+		if (countByOwnerIdAndNameExcludingPetId(ownerId, pet.getId(), pet.getName()) > 0) {
 			throw new DuplicatePetNameException();
 		}
-		Owner owner = owners.findById(ownerId).orElseThrow();
 		Integer id = pet.getId();
 		Assert.state(id != null, "'pet.getId()' must not be null");
 		Optional<Pet> optionalPet = petRepository.findByOwnerIdAndPetId(ownerId, id);
@@ -66,6 +77,7 @@ public class PetServiceImpl implements PetService {
 		else {
 			pet.setOwnerId(ownerId);
 		}
+		fixType(pet);
 		this.petRepository.save(pet);
 	}
 
@@ -76,7 +88,11 @@ public class PetServiceImpl implements PetService {
 
 	@Override
 	public long countByOwnerIdAndNameExcludingPetId(Integer ownerId, Integer petId, String name) {
-		return petRepository.countByOwnerIdAndNameExcludingPetId(ownerId, petId, name);
+		long l = petRepository.countByOwnerIdAndNameExcludingPetId(ownerId, petId, name);
+		return l;
 	}
 
+	private void fixType(Pet pet) {
+		pet.getType().setId(getPetTypes().stream().filter(t -> t.name().equals(pet.getType().getName())).toList().get(0).id());
+	}
 }

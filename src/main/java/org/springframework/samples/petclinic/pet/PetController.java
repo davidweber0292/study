@@ -15,7 +15,11 @@
  */
 package org.springframework.samples.petclinic.pet;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Valid;
+import jakarta.validation.Validator;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerService;
 import org.springframework.stereotype.Controller;
@@ -27,7 +31,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.Collection;
-import java.util.List;
+import java.util.Set;
 
 /**
  * @author Juergen Hoeller
@@ -39,42 +43,34 @@ import java.util.List;
 @RequestMapping("/owners/{ownerId}")
 class PetController {
 
+
+	@Autowired
+	private Validator validator;
 	private static final String VIEWS_PETS_CREATE_OR_UPDATE_FORM = "pets/createOrUpdatePetForm";
 
-	private final PetTypeService petTypeService;
-
-	private final PetService petService;
+	private final PetClient petClient;
 
 	private final OwnerService ownerService;
 
-	public PetController(PetTypeService petTypeService, PetService petService, OwnerService ownerService) {
-		this.petTypeService = petTypeService;
-		this.petService = petService;
+	public PetController(PetClient petClient, OwnerService ownerService) {
+		this.petClient = petClient;
 		this.ownerService = ownerService;
 	}
 
 	@ModelAttribute("types")
-	public Collection<PetType> populatePetTypes() {
-		return petTypeService.findPetTypes();
+	public Collection<PetTypeDto> populatePetTypes() {
+		return petClient.getPetTypes();
 	}
 
-	@ModelAttribute("pet")
-	public Pet findPet(@PathVariable("ownerId") int ownerId,
+	@ModelAttribute("petDto")
+	public PetDto findPet(@PathVariable("ownerId") int ownerId,
 			@PathVariable(name = "petId", required = false) Integer petId) {
 
 		if (petId == null) {
-			return new Pet();
+			return new PetDto(petId, ownerId, "", null, new PetTypeDto(0, ""));
 		}
 
-		Pet pet = petService.findByOwnerIdAndPetId(ownerId, petId)
-			.orElseThrow(() -> new IllegalArgumentException("Pet not found with id: " + petId + " for owner with id:"
-					+ ownerId + ". Please ensure the ID is correct "));
-		return pet;
-	}
-
-	@ModelAttribute("pets")
-	public Collection<Pet> findPets(@PathVariable("ownerId") int ownerId) {
-		return petService.findByOwnerId(ownerId);
+		return petClient.findByOwnerIdAndPetId(ownerId, petId);
 	}
 
 	@InitBinder("owner")
@@ -89,9 +85,9 @@ class PetController {
 					"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
 	}
 
-	@InitBinder("pet")
+	@InitBinder("petDto")
 	public void initPetBinder(WebDataBinder dataBinder) {
-		dataBinder.setValidator(new PetValidator());
+		dataBinder.setValidator(new PetValidator(validator));
 		dataBinder.setDisallowedFields("id", "*.id");
 	}
 
@@ -101,11 +97,11 @@ class PetController {
 	}
 
 	@PostMapping("/pets/new")
-	public String processCreationForm(@PathVariable("ownerId") int ownerId, @Valid Pet pet, BindingResult result,
+	public String processCreationForm(@PathVariable("ownerId") int ownerId, @Valid @ModelAttribute("petDto") PetDto pet, BindingResult result,
 			RedirectAttributes redirectAttributes) {
 
-		if (StringUtils.hasText(pet.getName()) && pet.isNew()
-				&& petService.countByOwnerIdAndName(ownerId, pet.getName()) > 0) {
+		if (StringUtils.hasText(pet.name()) && pet.isNew()
+				&& petClient.countByOwnerIdAndName(ownerId, pet.name()) > 0) {
 			result.rejectValue("name", "duplicate", "already exists");
 		}
 
@@ -114,7 +110,7 @@ class PetController {
 		}
 
 		try {
-			petService.addPet(ownerId, pet);
+			petClient.addPet(ownerId, pet);
 		}
 		catch (DuplicatePetNameException e) {
 			result.rejectValue("name", "duplicate", "already exists");
@@ -130,16 +126,16 @@ class PetController {
 	}
 
 	@PostMapping("/pets/{petId}/edit")
-	public String processUpdateForm(@PathVariable("ownerId") int ownerId, @Valid Pet pet, BindingResult result,
-			RedirectAttributes redirectAttributes) {
+	public String processUpdateForm(@PathVariable("ownerId") int ownerId, @Valid PetDto pet, BindingResult result,
+									RedirectAttributes redirectAttributes) {
 
 		// checking if the pet name already exists for the owner
-		if (petService.countByOwnerIdAndNameExcludingPetId(ownerId, pet.getId(), pet.getName()) > 0) {
+		if (petClient.countByOwnerIdAndNameExcludingPetId(ownerId, pet.id(), pet.name()) > 0) {
 			result.rejectValue("name", "duplicate", "already exists");
 		}
 
 		LocalDate currentDate = LocalDate.now();
-		if (pet.getBirthDate() != null && pet.getBirthDate().isAfter(currentDate)) {
+		if (pet.birthDate() != null && pet.birthDate().isAfter(currentDate)) {
 			result.rejectValue("birthDate", "typeMismatch.birthDate");
 		}
 
@@ -148,7 +144,7 @@ class PetController {
 		}
 
 		try {
-			petService.updatePetDetails(ownerId, pet);
+			petClient.updatePetDetails(ownerId, pet);
 		}
 		catch (DuplicatePetNameException e) {
 			result.rejectValue("name", "duplicate", "already exists");

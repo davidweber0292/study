@@ -23,6 +23,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.samples.petclinic.pet.Pet;
+import org.springframework.samples.petclinic.pet.PetClient;
+import org.springframework.samples.petclinic.pet.PetDto;
 import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -49,11 +51,11 @@ class OwnerController {
 
 	private final OwnerService ownerService;
 
-	private final PetService petService;
+	private final PetClient petClient;
 
-	OwnerController(OwnerService ownerService, PetService petService) {
+	OwnerController(OwnerService ownerService, PetClient petClient, PetClient petClient1) {
 		this.ownerService = ownerService;
-		this.petService = petService;
+		this.petClient = petClient1;
 	}
 
 	@InitBinder
@@ -177,11 +179,12 @@ class OwnerController {
 	 */
 	@GetMapping("/owners/{ownerId}")
 	public ModelAndView showOwner(@PathVariable("ownerId") int ownerId) {
+		System.out.println("PetClient = " + petClient.getClass().getName());
 		ModelAndView mav = new ModelAndView("owners/ownerDetails");
 		Owner owner = this.ownerService.findById(ownerId)
 			.orElseThrow(() -> new IllegalArgumentException(
 					"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
-		List<Pet> pets = petService.findByOwnerId(ownerId);
+		List<PetDto> pets = petClient.findByOwnerId(ownerId);
 		mav.addObject(owner);
 		mav.addObject("pets", pets);
 		return mav;

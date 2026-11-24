@@ -32,9 +32,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
 import org.springframework.samples.petclinic.owner.OwnerService;
-import org.springframework.samples.petclinic.pet.DuplicatePetNameException;
-import org.springframework.samples.petclinic.pet.Pet;
-import org.springframework.samples.petclinic.pet.PetService;
+import org.springframework.samples.petclinic.pet.*;
 import org.springframework.samples.petclinic.vet.VetRepository;
 import org.springframework.samples.petclinic.vet.VetService;
 import org.springframework.test.context.ActiveProfiles;
@@ -71,7 +69,7 @@ class VisitControllerTests {
 	private OwnerService ownerService;
 
 	@MockitoBean
-	private PetService petService;
+	private PetClient petClient;
 
 	@MockitoBean
 	private VetService vetService;
@@ -85,11 +83,11 @@ class VisitControllerTests {
 	@BeforeEach
 	void init() throws DuplicatePetNameException {
 		Owner owner = new Owner();
-		Pet pet = new Pet();
-		petService.addPet(TEST_OWNER_ID, pet);
+		PetDto pet = new PetDto(TEST_OWNER_ID);
+		petClient.addPet(TEST_OWNER_ID, pet);
 		pet.setId(TEST_PET_ID);
 		given(this.ownerService.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
-		given(this.petService.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(Optional.of(pet));
+		given(this.petClient.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(pet);
 		Visit visit = new Visit();
 	}
 

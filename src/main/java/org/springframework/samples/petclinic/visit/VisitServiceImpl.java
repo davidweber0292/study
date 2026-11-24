@@ -10,22 +10,16 @@ import java.util.Optional;
 @Service
 public class VisitServiceImpl implements VisitService {
 
-	private final PetService petService;
-
 	private final VisitMapper visitMapper;
 
 	private final VisitRepository visitRepository;
 
-	public VisitServiceImpl(PetService petService, VisitMapper visitMapper, VisitRepository visitRepository) {
-		this.petService = petService;
+	public VisitServiceImpl(VisitMapper visitMapper, VisitRepository visitRepository) {
 		this.visitMapper = visitMapper;
 		this.visitRepository = visitRepository;
 	}
 
 	public List<VisitDto> findVisitsForPet(Integer petId) {
-
-		Optional<Pet> pet = petService.findById(petId);
-
 		return visitRepository.findByPetId(petId).stream().map(visitMapper::toDto).toList();
 	}
 
