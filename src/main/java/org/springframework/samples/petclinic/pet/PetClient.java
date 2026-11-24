@@ -12,6 +12,7 @@ public interface PetClient {
 	PetDto findById(Integer id);
 
 	List<PetDto> findByOwnerId(Integer ownerId);
+
 	PetDto findByOwnerIdAndPetId(Integer ownerId, Integer petId);
 
 	void addPet(int ownerId, @Valid PetDto pet) throws DuplicatePetNameException;
@@ -21,4 +22,5 @@ public interface PetClient {
 	int countByOwnerIdAndName(Integer ownerId, String name);
 
 	int countByOwnerIdAndNameExcludingPetId(Integer ownerId, Integer id, String name);
+
 }

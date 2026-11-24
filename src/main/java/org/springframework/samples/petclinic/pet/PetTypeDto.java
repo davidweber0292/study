@@ -3,8 +3,10 @@ package org.springframework.samples.petclinic.pet;
 import jakarta.validation.constraints.NotBlank;
 
 public class PetTypeDto {
+
 	private Integer id;
-	private  @NotBlank(message = "Owner is required") String name;
+
+	private @NotBlank(message = "Owner is required") String name;
 
 	public Integer id() {
 		return id;
@@ -35,8 +37,8 @@ public class PetTypeDto {
 		this.name = name;
 	}
 
-
 	public static PetTypeDto from(PetType petType) {
 		return new PetTypeDto(petType.getId(), petType.getName());
 	}
+
 }

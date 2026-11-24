@@ -40,20 +40,20 @@ class PetRestController {
 	}
 
 	@PutMapping("/update/{ownerId}")
-	public void updatePetDetails(@PathVariable Integer ownerId, @RequestBody PetDto pet) throws DuplicatePetNameException {
+	public void updatePetDetails(@PathVariable Integer ownerId, @RequestBody PetDto pet)
+			throws DuplicatePetNameException {
 		petService.updatePetDetails(ownerId, pet.toPet());
 	}
 
 	@GetMapping("/count")
-	public int countByOwnerIdAndName(@RequestParam Integer ownerId,
-									 @RequestParam String name) {
+	public int countByOwnerIdAndName(@RequestParam Integer ownerId, @RequestParam String name) {
 		return petService.countByOwnerIdAndName(ownerId, name);
 	}
 
 	@GetMapping("/count/exclude")
-	public int countByOwnerIdAndNameExcludingPetId(@RequestParam Integer ownerId,
-												   @RequestParam Integer petId,
-												   @RequestParam String name) {
-		return (int) petService.countByOwnerIdAndNameExcludingPetId(ownerId, petId,name);
+	public int countByOwnerIdAndNameExcludingPetId(@RequestParam Integer ownerId, @RequestParam Integer petId,
+			@RequestParam String name) {
+		return (int) petService.countByOwnerIdAndNameExcludingPetId(ownerId, petId, name);
 	}
+
 }

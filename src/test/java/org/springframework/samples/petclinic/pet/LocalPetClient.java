@@ -30,8 +30,9 @@ public class LocalPetClient implements PetClient {
 
 	@Override
 	public PetDto findByOwnerIdAndPetId(Integer ownerId, Integer petId) {
-		return PetDto.from(petService.findByOwnerIdAndPetId(ownerId, petId).orElseThrow(() -> new IllegalArgumentException(
-			"Pet with id " + petId + " not found for owner with id " + ownerId + ".")));
+		return PetDto.from(petService.findByOwnerIdAndPetId(ownerId, petId)
+			.orElseThrow(() -> new IllegalArgumentException(
+					"Pet with id " + petId + " not found for owner with id " + ownerId + ".")));
 	}
 
 	@Override

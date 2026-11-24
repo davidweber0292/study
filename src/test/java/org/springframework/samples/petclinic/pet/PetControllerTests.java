@@ -56,8 +56,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author Colin But
  * @author Wick Dynex
  */
-@WebMvcTest(value = PetController.class,
-		includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE))
+@WebMvcTest(value = PetController.class, includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE))
 @DisabledInNativeImage
 @DisabledInAotMode
 class PetControllerTests {
@@ -152,8 +151,7 @@ class PetControllerTests {
 		@Test
 		void processCreationFormWithMissingPetType() throws Exception {
 			mockMvc
-				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID)
-					.param("name", "Betty")
+				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID).param("name", "Betty")
 					.param("birthDate", "2015-02-12"))
 				.andExpect(model().attributeHasNoErrors("owner"))
 				.andExpect(model().attributeHasErrors("petDto"))
@@ -183,8 +181,7 @@ class PetControllerTests {
 		void processCreationFormWithDataIntegrityViolation() throws Exception, DuplicatePetNameException {
 			doThrow(new DuplicatePetNameException()).when(pets).addPet(anyInt(), any(PetDto.class));
 			mockMvc
-				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID)
-					.param("name", "betty")
+				.perform(post("/owners/{ownerId}/pets/new", TEST_OWNER_ID).param("name", "betty")
 					.param("type.name", "hamster")
 					.param("birthDate", "2015-02-12"))
 				.andExpect(model().attributeHasErrors("petDto"))
@@ -235,8 +232,7 @@ class PetControllerTests {
 		void processUpdateFormWithDuplicateName() throws Exception, DuplicatePetNameException {
 			doThrow(new DuplicatePetNameException()).when(pets).updatePetDetails(anyInt(), any(PetDto.class));
 			mockMvc
-				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID + 1)
-					.param("id", "2")
+				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID + 1).param("id", "2")
 					.param("name", "petty")
 					.param("type.name", "hamster")
 					.param("birthDate", "2015-02-12"))
@@ -251,8 +247,7 @@ class PetControllerTests {
 		@Test
 		void processUpdateFormWithInvalidBirthDate() throws Exception {
 			mockMvc
-				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID)
-					.param("id", "2")
+				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID).param("id", "2")
 					.param("name", " ")
 					.param("birthDate", "2015/02/12"))
 				.andExpect(model().attributeHasNoErrors("owner"))
@@ -265,10 +260,8 @@ class PetControllerTests {
 		@Test
 		void processUpdateFormWithBlankName() throws Exception {
 			mockMvc
-				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID)
-				.param("name", "  ")
-				.param("birthDate", "2015-02-12"))
-
+				.perform(post("/owners/{ownerId}/pets/{petId}/edit", TEST_OWNER_ID, TEST_PET_ID).param("name", "  ")
+					.param("birthDate", "2015-02-12"))
 
 				.andExpect(model().attributeHasNoErrors("owner"))
 				.andExpect(model().attributeHasErrors("petDto"))

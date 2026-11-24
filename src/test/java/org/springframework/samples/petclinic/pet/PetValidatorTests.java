@@ -44,6 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PetValidatorTests {
 
 	private Validator jakartaValidator;
+
 	private PetValidator petValidator;
 
 	private PetDto pet;
@@ -63,7 +64,7 @@ class PetValidatorTests {
 		ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
 		jakartaValidator = factory.getValidator();
 		petValidator = new PetValidator(jakartaValidator);
-		pet = new PetDto(1,1,petName, petBirthDate, petType);
+		pet = new PetDto(1, 1, petName, petBirthDate, petType);
 		petType = new PetTypeDto(1, petTypeName);
 		errors = new MapBindingResult(new HashMap<>(), "pet");
 	}
@@ -91,7 +92,7 @@ class PetValidatorTests {
 
 		@Test
 		void validateWithInvalidPetName() {
-			pet = new PetDto(1,1,"", petBirthDate, petType);
+			pet = new PetDto(1, 1, "", petBirthDate, petType);
 
 			petValidator.validate(pet, errors);
 
@@ -100,7 +101,7 @@ class PetValidatorTests {
 
 		@Test
 		void validateWithInvalidPetType() {
-			pet = new PetDto(null,1,petName, petBirthDate, null);
+			pet = new PetDto(null, 1, petName, petBirthDate, null);
 
 			petValidator.validate(pet, errors);
 
@@ -109,7 +110,7 @@ class PetValidatorTests {
 
 		@Test
 		void validateWithInvalidBirthDate() {
-			pet = new PetDto(1,1,petName, null, petType);
+			pet = new PetDto(1, 1, petName, null, petType);
 
 			petValidator.validate(pet, errors);
 
@@ -118,7 +119,7 @@ class PetValidatorTests {
 
 		@Test
 		void validateWithLongPetName() {
-			pet = new PetDto(1,1,"A".repeat(31), petBirthDate, petType);
+			pet = new PetDto(1, 1, "A".repeat(31), petBirthDate, petType);
 
 			petValidator.validate(pet, errors);
 

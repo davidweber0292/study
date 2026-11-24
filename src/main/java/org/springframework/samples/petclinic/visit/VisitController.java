@@ -57,8 +57,7 @@ class VisitController {
 
 	private final VisitService visitService;
 
-	VisitController(OwnerService ownerService, PetClient petClient, VetService vetService,
-					VisitService visitService) {
+	VisitController(OwnerService ownerService, PetClient petClient, VetService vetService, VisitService visitService) {
 		this.ownerService = ownerService;
 		this.petClient = petClient;
 		this.vetService = vetService;
@@ -115,9 +114,8 @@ class VisitController {
 	// called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
 	@PreAuthorize("hasRole('OWNER')")
-	public String processNewVisitForm(@PathVariable int petId,
-			@ModelAttribute @Valid Visit visit, BindingResult result, RedirectAttributes redirectAttributes,
-			Map<String, Object> model) {
+	public String processNewVisitForm(@PathVariable int petId, @ModelAttribute @Valid Visit visit, BindingResult result,
+			RedirectAttributes redirectAttributes, Map<String, Object> model) {
 
 		if (result.hasErrors()) {
 			model.put("vets", vetService.findAll());

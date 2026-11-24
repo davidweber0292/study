@@ -12,8 +12,8 @@ public class ClientConfiguration {
 	public RestClient restClient(@Value("${services.pet.url}") String url) {
 		return RestClient.builder()
 			.baseUrl(url)
-			.defaultHeaders(headers ->
-				headers.setBasicAuth("admin", "admin"))
+			.defaultHeaders(headers -> headers.setBasicAuth("admin", "admin"))
 			.build();
 	}
+
 }

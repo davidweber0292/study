@@ -15,4 +15,5 @@ public class LocalPetClientConfig {
 	PetClient petClient(PetService petService) {
 		return new LocalPetClient(petService);
 	}
+
 }

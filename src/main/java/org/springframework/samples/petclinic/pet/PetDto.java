@@ -7,12 +7,17 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
 
 public final class PetDto {
+
 	private Integer id;
-	private  Integer ownerId;
-	private  @NotBlank String name;
+
+	private Integer ownerId;
+
+	private @NotBlank String name;
+
 	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-	private  LocalDate birthDate;
-	private  @Valid PetTypeDto type;
+	private LocalDate birthDate;
+
+	private @Valid PetTypeDto type;
 
 	public void setOwnerId(Integer ownerId) {
 		this.ownerId = ownerId;
@@ -30,7 +35,7 @@ public final class PetDto {
 		this.type = type;
 	}
 
-	public PetDto()  {
+	public PetDto() {
 		this(null);
 	}
 
@@ -42,7 +47,8 @@ public final class PetDto {
 		this.type = new PetTypeDto(null, "");
 	}
 
-	public PetDto(Integer id, Integer ownerId, @NotBlank String name, @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate birthDate, PetTypeDto type) {
+	public PetDto(Integer id, Integer ownerId, @NotBlank String name,
+			@DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate birthDate, PetTypeDto type) {
 		this.id = id;
 		this.ownerId = ownerId;
 		this.name = name;
@@ -52,7 +58,7 @@ public final class PetDto {
 
 	public static PetDto from(Pet pet) {
 		return new PetDto(pet.getId(), pet.getOwnerId(), pet.getName(), pet.getBirthDate(),
-			new PetTypeDto(pet.getType().getId(), pet.getType().getName()));
+				new PetTypeDto(pet.getType().getId(), pet.getType().getName()));
 	}
 
 	public Pet toPet() {
@@ -120,4 +126,5 @@ public final class PetDto {
 	public PetTypeDto type() {
 		return type;
 	}
+
 }

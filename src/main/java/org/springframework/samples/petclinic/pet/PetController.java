@@ -43,9 +43,9 @@ import java.util.Set;
 @RequestMapping("/owners/{ownerId}")
 class PetController {
 
-
 	@Autowired
 	private Validator validator;
+
 	private static final String VIEWS_PETS_CREATE_OR_UPDATE_FORM = "pets/createOrUpdatePetForm";
 
 	private final PetClient petClient;
@@ -97,8 +97,8 @@ class PetController {
 	}
 
 	@PostMapping("/pets/new")
-	public String processCreationForm(@PathVariable("ownerId") int ownerId, @Valid @ModelAttribute("petDto") PetDto pet, BindingResult result,
-			RedirectAttributes redirectAttributes) {
+	public String processCreationForm(@PathVariable("ownerId") int ownerId, @Valid @ModelAttribute("petDto") PetDto pet,
+			BindingResult result, RedirectAttributes redirectAttributes) {
 
 		if (StringUtils.hasText(pet.name()) && pet.isNew()
 				&& petClient.countByOwnerIdAndName(ownerId, pet.name()) > 0) {
@@ -127,7 +127,7 @@ class PetController {
 
 	@PostMapping("/pets/{petId}/edit")
 	public String processUpdateForm(@PathVariable("ownerId") int ownerId, @Valid PetDto pet, BindingResult result,
-									RedirectAttributes redirectAttributes) {
+			RedirectAttributes redirectAttributes) {
 
 		// checking if the pet name already exists for the owner
 		if (petClient.countByOwnerIdAndNameExcludingPetId(ownerId, pet.id(), pet.name()) > 0) {

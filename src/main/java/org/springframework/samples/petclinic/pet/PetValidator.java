@@ -47,11 +47,8 @@ public class PetValidator implements Validator {
 	@Override
 	public void validate(Object obj, Errors errors) {
 		// Bean Validation
-		beanValidator.validate(obj).forEach(v ->
-			errors.rejectValue(
-				v.getPropertyPath().toString(),
-				REQUIRED,
-				v.getMessage()));
+		beanValidator.validate(obj)
+			.forEach(v -> errors.rejectValue(v.getPropertyPath().toString(), REQUIRED, v.getMessage()));
 
 		PetDto pet = (PetDto) obj;
 		String name = pet.name();
