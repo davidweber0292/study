@@ -1,4 +1,6 @@
 rootProject.name = 'spring-petclinic'
 
 include 'petclinic-web'
+include 'petclinic-api'
+include 'petclinic-domain'
 include 'pet-service'
