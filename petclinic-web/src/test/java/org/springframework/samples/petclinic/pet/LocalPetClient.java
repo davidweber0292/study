@@ -1,8 +1,5 @@
 package org.springframework.samples.petclinic.pet;
 
-import org.springframework.context.annotation.Primary;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
 
 public class LocalPetClient implements PetClient {
@@ -20,29 +17,29 @@ public class LocalPetClient implements PetClient {
 
 	@Override
 	public PetDto findById(Integer id) {
-		return PetDto.from(petService.findById(id).orElseThrow());
+		return PetMapper.toDto(petService.findById(id).orElseThrow());
 	}
 
 	@Override
 	public List<PetDto> findByOwnerId(Integer ownerId) {
-		return petService.findByOwnerId(ownerId).stream().map(PetDto::from).toList();
+		return petService.findByOwnerId(ownerId).stream().map(PetMapper::toDto).toList();
 	}
 
 	@Override
 	public PetDto findByOwnerIdAndPetId(Integer ownerId, Integer petId) {
-		return PetDto.from(petService.findByOwnerIdAndPetId(ownerId, petId)
+		return PetMapper.toDto(petService.findByOwnerIdAndPetId(ownerId, petId)
 			.orElseThrow(() -> new IllegalArgumentException(
 					"Pet with id " + petId + " not found for owner with id " + ownerId + ".")));
 	}
 
 	@Override
 	public void addPet(int ownerId, PetDto pet) throws DuplicatePetNameException {
-		petService.addPet(ownerId, pet.toPet());
+		petService.addPet(ownerId, PetMapper.toEntity(pet));
 	}
 
 	@Override
 	public void updatePetDetails(int ownerId, PetDto pet) throws DuplicatePetNameException {
-		petService.updatePetDetails(ownerId, pet.toPet());
+		petService.updatePetDetails(ownerId, PetMapper.toEntity(pet));
 	}
 
 	@Override

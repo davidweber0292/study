@@ -1,6 +1,5 @@
 package org.springframework.samples.petclinic.pet;
 
-import org.springframework.samples.petclinic.owner.OwnerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
@@ -11,17 +10,14 @@ import java.util.Optional;
 @Service
 public class PetServiceImpl implements PetService {
 
-	private final OwnerRepository owners;
-
 	private final PetRepository petRepository;
 
 	private final PetTypeRepository petTypeRepository;
 
 	private List<PetTypeDto> petTypes;
 
-	public PetServiceImpl(OwnerRepository owners, PetRepository petRepository, PetTypeService petTypeService,
+	public PetServiceImpl(PetRepository petRepository, PetTypeService petTypeService,
 			PetTypeRepository petTypeRepository) {
-		this.owners = owners;
 		this.petRepository = petRepository;
 		this.petTypeRepository = petTypeRepository;
 	}
@@ -33,7 +29,7 @@ public class PetServiceImpl implements PetService {
 	@Override
 	public List<PetTypeDto> getPetTypes() {
 		if (petTypes == null) {
-			petTypes = petTypeRepository.findPetTypes().stream().map(PetTypeDto::from).toList();
+			petTypes = petTypeRepository.findPetTypes().stream().map(PetTypeMapper::toDto).toList();
 		}
 		return petTypes;
 	}
@@ -90,8 +86,7 @@ public class PetServiceImpl implements PetService {
 
 	@Override
 	public long countByOwnerIdAndNameExcludingPetId(Integer ownerId, Integer petId, String name) {
-		long l = petRepository.countByOwnerIdAndNameExcludingPetId(ownerId, petId, name);
-		return l;
+		return petRepository.countByOwnerIdAndNameExcludingPetId(ownerId, petId, name);
 	}
 
 	private void fixType(Pet pet) {

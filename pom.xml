@@ -14,7 +14,31 @@
   <packaging>pom</packaging>
 
   <modules>
+    <module>petclinic-api</module>
+    <module>petclinic-domain</module>
     <module>petclinic-web</module>
     <module>pet-service</module>
   </modules>
+
+  <properties>
+    <spring-format.version>0.0.47</spring-format.version>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>io.spring.javaformat</groupId>
+        <artifactId>spring-javaformat-maven-plugin</artifactId>
+        <version>${spring-format.version}</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>validate</goal>
+            </goals>
+            <phase>validate</phase>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

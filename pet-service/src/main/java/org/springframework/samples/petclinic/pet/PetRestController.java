@@ -21,28 +21,28 @@ class PetRestController {
 
 	@GetMapping("/{petId}")
 	public PetDto findById(@PathVariable Integer petId) {
-		return petService.findById(petId).map(PetDto::from).orElseThrow();
+		return petService.findById(petId).map(PetMapper::toDto).orElseThrow();
 	}
 
 	@GetMapping("/{ownerId}/{petId}")
 	public PetDto findByOwnerIdAndPetId(@PathVariable Integer ownerId, @PathVariable Integer petId) {
-		return petService.findByOwnerIdAndPetId(ownerId, petId).map(PetDto::from).orElseThrow();
+		return petService.findByOwnerIdAndPetId(ownerId, petId).map(PetMapper::toDto).orElseThrow();
 	}
 
 	@GetMapping("/owner/{ownerId}")
 	public List<PetDto> findByOwnerId(@PathVariable Integer ownerId) {
-		return petService.findByOwnerId(ownerId).stream().map(PetDto::from).toList();
+		return petService.findByOwnerId(ownerId).stream().map(PetMapper::toDto).toList();
 	}
 
 	@PostMapping("/add/{ownerId}")
 	public void addPet(@PathVariable Integer ownerId, @RequestBody PetDto pet) throws DuplicatePetNameException {
-		petService.addPet(ownerId, pet.toPet());
+		petService.addPet(ownerId, PetMapper.toEntity(pet));
 	}
 
 	@PutMapping("/update/{ownerId}")
 	public void updatePetDetails(@PathVariable Integer ownerId, @RequestBody PetDto pet)
 			throws DuplicatePetNameException {
-		petService.updatePetDetails(ownerId, pet.toPet());
+		petService.updatePetDetails(ownerId, PetMapper.toEntity(pet));
 	}
 
 	@GetMapping("/count")

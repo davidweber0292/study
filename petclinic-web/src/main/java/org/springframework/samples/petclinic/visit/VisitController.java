@@ -20,10 +20,8 @@ import java.util.Map;
 
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerService;
-import org.springframework.samples.petclinic.pet.Pet;
 import org.springframework.samples.petclinic.pet.PetClient;
 import org.springframework.samples.petclinic.pet.PetDto;
-import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.samples.petclinic.vet.VetService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;

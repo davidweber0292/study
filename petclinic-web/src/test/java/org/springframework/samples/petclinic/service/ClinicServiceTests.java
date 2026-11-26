@@ -24,15 +24,17 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.samples.petclinic.PetClinicApplication;
+import org.springframework.samples.petclinic.config.LocalPetClientConfig;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
 import org.springframework.samples.petclinic.pet.*;
 import org.springframework.samples.petclinic.vet.Vet;
 import org.springframework.samples.petclinic.vet.VetRepository;
-import org.springframework.samples.petclinic.vet.VetService;
 import org.springframework.samples.petclinic.vet.VetServiceImpl;
 import org.springframework.samples.petclinic.visit.*;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -72,28 +74,21 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * @author Dave Syer
  */
 @DataJpaTest
-@Import({ VisitServiceImpl.class, PetServiceImpl.class, PetTypeServiceImpl.class, VisitMapper.class,
-		VetServiceImpl.class })
-// Ensure that if the mysql profile is active we connect to the real database:
+@ContextConfiguration(classes = PetClinicApplication.class)
+@Import({ LocalPetClientConfig.class, PetServiceImpl.class, PetTypeServiceImpl.class, VisitServiceImpl.class,
+		VisitMapper.class, VetServiceImpl.class })
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = Replace.NONE)
-// @TestPropertySource("/application-postgres.properties")
 class ClinicServiceTests {
 
 	@Autowired
 	protected OwnerRepository owners;
 
 	@Autowired
-	protected PetTypeRepository types;
-
-	@Autowired
 	protected VetRepository vets;
 
 	@Autowired
-	protected PetTypeService petTypeService;
-
-	@Autowired
-	protected PetService petService;
+	protected PetClient petClient;
 
 	@Autowired
 	protected VisitService visitService;
@@ -115,7 +110,7 @@ class ClinicServiceTests {
 		assertThat(optionalOwner).isPresent();
 		Owner owner = optionalOwner.get();
 		assertThat(owner.getLastName()).startsWith("Franklin");
-		List<Pet> pets = petService.findByOwnerId(1);
+		List<PetDto> pets = petClient.findByOwnerId(1);
 		assertThat(pets).hasSize(1);
 		assertThat(pets.get(0).getType()).isNotNull();
 		assertThat(pets.get(0).getType().getName()).isEqualTo("cat");
@@ -161,11 +156,11 @@ class ClinicServiceTests {
 
 	@Test
 	void shouldFindAllPetTypes() {
-		Collection<PetType> petTypes = this.types.findPetTypes();
+		Collection<PetTypeDto> petTypes = petClient.getPetTypes();
 
-		PetType petType1 = EntityUtils.getById(petTypes, PetType.class, 1);
+		PetTypeDto petType1 = EntityUtils.getById(petTypes, PetTypeDto.class, PetTypeDto::id, 1);
 		assertThat(petType1.getName()).isEqualTo("cat");
-		PetType petType4 = EntityUtils.getById(petTypes, PetType.class, 4);
+		PetTypeDto petType4 = EntityUtils.getById(petTypes, PetTypeDto.class, PetTypeDto::id, 4);
 		assertThat(petType4.getName()).isEqualTo("snake");
 	}
 
@@ -176,43 +171,43 @@ class ClinicServiceTests {
 		assertThat(optionalOwner).isPresent();
 		Owner owner6 = optionalOwner.get();
 
-		int found = petService.findByOwnerId(6).size();
+		int found = petClient.findByOwnerId(6).size();
 
-		Pet pet = new Pet();
+		PetDto pet = new PetDto(6);
 		pet.setName("bowser");
-		Collection<PetType> types = this.types.findPetTypes();
-		pet.setType(EntityUtils.getById(types, PetType.class, 2));
+		Collection<PetTypeDto> types = petClient.getPetTypes();
+		pet.setType(EntityUtils.getById(types, PetTypeDto.class, PetTypeDto::id, 2));
 		pet.setBirthDate(LocalDate.now());
-		petService.addPet(6, pet);
-		assertThat(petService.findByOwnerId(6)).hasSize(found + 1);
+		petClient.addPet(6, pet);
+		assertThat(petClient.findByOwnerId(6)).hasSize(found + 1);
 
 		this.owners.save(owner6);
 
 		optionalOwner = this.owners.findById(6);
 		assertThat(optionalOwner).isPresent();
 		owner6 = optionalOwner.get();
-		List<Pet> pets = petService.findByOwnerId(6);
+		List<PetDto> pets = petClient.findByOwnerId(6);
 		assertThat(pets).hasSize(found + 1);
 		// checks that id has been generated
-		List<Pet> ps = pets.stream().filter(p -> p.getName().equals("bowser")).toList();
+		List<PetDto> ps = pets.stream().filter(p -> p.getName().equals("bowser")).toList();
 		assertThat(ps.size()).isNotZero();
 	}
 
 	@Test
 	@Transactional
-	void shouldUpdatePetName() {
+	void shouldUpdatePetName() throws DuplicatePetNameException {
 		Optional<Owner> optionalOwner = this.owners.findById(6);
 		assertThat(optionalOwner).isPresent();
 		Owner owner6 = optionalOwner.get();
 
-		Pet pet7 = petService.findByOwnerIdAndPetId(6, 7).get();
+		PetDto pet7 = petClient.findByOwnerIdAndPetId(6, 7);
 		String oldName = pet7.getName();
 
 		String newName = oldName + "X";
 		pet7.setName(newName);
-		petService.save(pet7);
+		petClient.updatePetDetails(6, pet7);
 
-		pet7 = petService.findByOwnerIdAndPetId(6, 7).get();
+		pet7 = petClient.findByOwnerIdAndPetId(6, 7);
 		assertThat(pet7.getName()).isEqualTo(newName);
 	}
 
@@ -220,7 +215,7 @@ class ClinicServiceTests {
 	void shouldFindVets() {
 		Collection<Vet> vets = this.vets.findAll();
 
-		Vet vet = EntityUtils.getById(vets, Vet.class, 3);
+		Vet vet = this.vets.findById(3).get();
 		assertThat(vet.getLastName()).isEqualTo("Douglas");
 		assertThat(vet.getNrOfSpecialties()).isEqualTo(2);
 		assertThat(vet.getSpecialties().get(0).getName()).isEqualTo("dentistry");
@@ -236,7 +231,7 @@ class ClinicServiceTests {
 		assertThat(optionalVet).isPresent();
 		Owner owner6 = optionalOwner.get();
 
-		Pet pet7 = petService.findByOwnerIdAndPetId(6, 7).get();
+		PetDto pet7 = petClient.findByOwnerIdAndPetId(6, 7);
 		int found = visitService.findVisitsForPet(7).size();
 		Visit visit = new Visit();
 		visit.setDescription("test");
@@ -255,7 +250,7 @@ class ClinicServiceTests {
 		assertThat(optionalOwner).isPresent();
 		Owner owner6 = optionalOwner.get();
 
-		Pet pet7 = petService.findByOwnerIdAndPetId(6, 7).get();
+		PetDto pet7 = petClient.findByOwnerIdAndPetId(6, 7);
 		Collection<VisitDto> visits = visitService.findVisitsForPet(7);
 
 		assertThat(visits) //
@@ -272,20 +267,20 @@ class ClinicServiceTests {
 		assertThat(optionalOwner).isPresent();
 		Owner owner = optionalOwner.get();
 
-		Pet pet1 = new Pet();
+		PetDto pet1 = new PetDto(1);
 		pet1.setName("DuplicatePetName");
-		Collection<PetType> types = this.types.findPetTypes();
-		pet1.setType(EntityUtils.getById(types, PetType.class, 1));
+		Collection<PetTypeDto> types = petClient.getPetTypes();
+		pet1.setType(EntityUtils.getById(types, PetTypeDto.class, PetTypeDto::id, 1));
 		pet1.setBirthDate(LocalDate.now());
-		petService.addPet(6, pet1);
+		petClient.addPet(6, pet1);
 
-		Pet pet2 = new Pet();
+		PetDto pet2 = new PetDto(1);
 		pet2.setName("duplicatepetname"); // Case-insensitive duplicate name
-		pet2.setType(EntityUtils.getById(types, PetType.class, 1));
+		pet2.setType(EntityUtils.getById(types, PetTypeDto.class, PetTypeDto::id, 1));
 		pet2.setBirthDate(LocalDate.now());
 
 		assertThrows(DuplicatePetNameException.class, () -> {
-			petService.addPet(6, pet2);
+			petClient.addPet(6, pet2);
 		});
 	}
 
@@ -296,12 +291,12 @@ class ClinicServiceTests {
 		assertThat(optionalOwner).isPresent();
 		Owner owner = optionalOwner.get();
 
-		Pet pet1 = new Pet();
+		PetDto pet1 = new PetDto(1);
 		pet1.setName("MyPetName");
-		Collection<PetType> types = this.types.findPetTypes();
-		pet1.setType(EntityUtils.getById(types, PetType.class, 1));
+		Collection<PetTypeDto> types = petClient.getPetTypes();
+		pet1.setType(EntityUtils.getById(types, PetTypeDto.class, PetTypeDto::id, 1));
 		pet1.setBirthDate(LocalDate.now());
-		petService.addPet(1, pet1);
+		petClient.addPet(1, pet1);
 
 		this.owners.saveAndFlush(owner);
 
@@ -311,7 +306,7 @@ class ClinicServiceTests {
 		visit.setVetId(vet.getId());
 		visit.setDate(LocalDate.now());
 		visit.setDescription("Description for visit");
-		Pet pet = petService.findByOwnerId(1).get(0);
+		PetDto pet = petClient.findByOwnerId(1).get(0);
 		assertThat(pet.getName().equals("MyPetName"));
 
 		visitService.addVisit(pet.getId(), visit);
@@ -328,34 +323,34 @@ class ClinicServiceTests {
 	@Test
 	@Transactional
 	void shouldAllowSamePetNameForDifferentOwners() throws DuplicatePetNameException {
-		Collection<PetType> types = this.types.findPetTypes();
-		PetType catType = EntityUtils.getById(types, PetType.class, 1);
+		Collection<PetTypeDto> types = petClient.getPetTypes();
+		PetTypeDto catType = EntityUtils.getById(types, PetTypeDto.class, PetTypeDto::id, 1);
 
 		Optional<Owner> owner1Opt = this.owners.findById(1);
 		assertThat(owner1Opt).isPresent();
 		Owner owner1 = owner1Opt.get();
 
-		Pet pet1 = new Pet();
+		PetDto pet1 = new PetDto();
 		pet1.setName("samepetname");
 		pet1.setType(catType);
 		pet1.setBirthDate(LocalDate.now());
-		petService.addPet(owner1.getId(), pet1);
+		petClient.addPet(owner1.getId(), pet1);
 
 		Optional<Owner> owner2Opt = this.owners.findById(2);
 		assertThat(owner2Opt).isPresent();
 		Owner owner2 = owner2Opt.get();
 
-		Pet pet2 = new Pet();
+		PetDto pet2 = new PetDto();
 		pet2.setName("samepetname"); // Case-insensitive duplicate name, but for a
 										// different owner
 		pet2.setType(catType);
 		pet2.setBirthDate(LocalDate.now());
-		petService.addPet(owner2.getId(), pet2);
+		petClient.addPet(owner2.getId(), pet2);
 
 		// Verify both exist
-		assertThat(petService.findByOwnerId(owner1.getId())).extracting(Pet::getName).contains("samepetname");
+		assertThat(petClient.findByOwnerId(owner1.getId())).extracting(PetDto::getName).contains("samepetname");
 
-		assertThat(petService.findByOwnerId(owner2.getId())).extracting(Pet::getName).contains("samepetname");
+		assertThat(petClient.findByOwnerId(owner2.getId())).extracting(PetDto::getName).contains("samepetname");
 	}
 
 }

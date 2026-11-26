@@ -1,11 +1,8 @@
 package org.springframework.samples.petclinic.visit;
 
-import org.springframework.samples.petclinic.pet.Pet;
-import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class VisitServiceImpl implements VisitService {

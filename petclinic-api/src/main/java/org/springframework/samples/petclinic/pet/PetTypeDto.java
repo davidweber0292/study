@@ -37,8 +37,4 @@ public class PetTypeDto {
 		this.name = name;
 	}
 
-	public static PetTypeDto from(PetType petType) {
-		return new PetTypeDto(petType.getId(), petType.getName());
-	}
-
 }

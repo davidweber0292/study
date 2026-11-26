@@ -24,10 +24,12 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.samples.petclinic.PetClinicApplication;
 import org.springframework.samples.petclinic.pet.*;
 import org.springframework.samples.petclinic.visit.Visit;
 import org.springframework.samples.petclinic.visit.VisitRepository;
 import org.springframework.samples.petclinic.visit.VisitService;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -52,6 +54,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author Wick Dynex
  */
 @WebMvcTest(OwnerController.class)
+@ContextConfiguration(classes = PetClinicApplication.class)
 @DisabledInNativeImage
 @DisabledInAotMode
 class OwnerControllerTests {
@@ -84,21 +87,19 @@ class OwnerControllerTests {
 		george.setAddress("110 W. Liberty St.");
 		george.setCity("Madison");
 		george.setTelephone("6085551023");
-		Pet max = new Pet();
-		PetType dog = new PetType();
-		dog.setName("dog");
+		PetDto max = new PetDto(TEST_OWNER_ID);
+		PetTypeDto dog = new PetTypeDto(1, "dog");
 		max.setType(dog);
 		max.setName("Max");
 		max.setBirthDate(LocalDate.now());
-		petClient.addPet(TEST_OWNER_ID, PetDto.from(max));
+		petClient.addPet(TEST_OWNER_ID, max);
 		max.setId(1);
 		return george;
 	}
 
-	private Pet pet() throws DuplicatePetNameException {
-		Pet max = new Pet();
-		PetType dog = new PetType();
-		dog.setName("dog");
+	private PetDto pet() throws DuplicatePetNameException {
+		PetDto max = new PetDto(TEST_OWNER_ID);
+		PetTypeDto dog = new PetTypeDto(1, "dog");
 		max.setType(dog);
 		max.setName("Max");
 		max.setBirthDate(LocalDate.now());
@@ -114,8 +115,8 @@ class OwnerControllerTests {
 			.willReturn(new PageImpl<>(List.of(george)));
 		given(this.owners.findById(TEST_OWNER_ID)).willReturn(Optional.of(george));
 
-		Pet max = pet();
-		given(petClient.findByOwnerId(TEST_OWNER_ID)).willReturn(List.of(PetDto.from(max)));
+		PetDto max = pet();
+		given(petClient.findByOwnerId(TEST_OWNER_ID)).willReturn(List.of(max));
 		Visit visit = new Visit();
 		visit.setDate(LocalDate.now());
 		List<PetDto> pets = petClient.findByOwnerId(TEST_OWNER_ID);

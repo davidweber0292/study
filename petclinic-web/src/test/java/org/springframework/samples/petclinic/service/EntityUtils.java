@@ -17,9 +17,9 @@
 package org.springframework.samples.petclinic.service;
 
 import org.springframework.orm.ObjectRetrievalFailureException;
-import org.springframework.samples.petclinic.model.BaseEntity;
 
 import java.util.Collection;
+import java.util.function.Function;
 
 /**
  * Utility methods for handling entities. Separate from the BaseEntity class mainly
@@ -40,10 +40,11 @@ public abstract class EntityUtils {
 	 * @return the found entity
 	 * @throws ObjectRetrievalFailureException if the entity was not found
 	 */
-	public static <T extends BaseEntity> T getById(Collection<T> entities, Class<T> entityClass, int entityId)
-			throws ObjectRetrievalFailureException {
+	public static <T> T getById(Collection<T> entities, Class<T> entityClass, Function<T, Integer> idGetter,
+			int entityId) throws ObjectRetrievalFailureException {
 		for (T entity : entities) {
-			if (entity.getId() != null && entity.getId() == entityId && entityClass.isInstance(entity)) {
+			if (idGetter.apply(entity) != null && idGetter.apply(entity) == entityId
+					&& entityClass.isInstance(entity)) {
 				return entity;
 			}
 		}

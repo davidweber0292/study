@@ -56,28 +56,6 @@ public final class PetDto {
 		this.type = type;
 	}
 
-	public static PetDto from(Pet pet) {
-		return new PetDto(pet.getId(), pet.getOwnerId(), pet.getName(), pet.getBirthDate(),
-				new PetTypeDto(pet.getType().getId(), pet.getType().getName()));
-	}
-
-	public Pet toPet() {
-		Pet pet = new Pet();
-		pet.setId(id);
-		pet.setOwnerId(ownerId);
-		pet.setName(name);
-		pet.setBirthDate(birthDate);
-
-		if (type != null) {
-			PetType petType = new PetType();
-			petType.setName(type.name());
-			petType.setId(type.id());
-			pet.setType(petType);
-		}
-
-		return pet;
-	}
-
 	public boolean isNew() {
 		return id == null;
 	}

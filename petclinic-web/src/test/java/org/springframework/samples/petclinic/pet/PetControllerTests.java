@@ -24,9 +24,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.samples.petclinic.PetClinicApplication;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
 import org.springframework.samples.petclinic.owner.OwnerService;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -35,10 +37,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.validation.BindingResult;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -57,6 +55,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author Wick Dynex
  */
 @WebMvcTest(value = PetController.class, includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE))
+@ContextConfiguration(classes = PetClinicApplication.class)
 @DisabledInNativeImage
 @DisabledInAotMode
 class PetControllerTests {
@@ -73,9 +72,6 @@ class PetControllerTests {
 
 	@MockitoBean
 	private OwnerRepository owners;
-
-	@MockitoBean
-	private PetTypeService types;
 
 	@MockitoBean
 	private PetClient pets;

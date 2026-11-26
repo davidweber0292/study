@@ -3,7 +3,6 @@ package org.springframework.samples.petclinic;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
-import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -16,6 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpEntity;
@@ -23,25 +23,19 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.samples.petclinic.config.LocalPetClientConfig;
-import org.springframework.samples.petclinic.owner.Owner;
-import org.springframework.samples.petclinic.owner.OwnerRepository;
 import org.springframework.samples.petclinic.pet.PetClient;
-import org.springframework.samples.petclinic.pet.PetService;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@SpringBootTest(classes = PetServiceApplication.class, webEnvironment = WebEnvironment.RANDOM_PORT)
 @Import(LocalPetClientConfig.class)
 @ActiveProfiles("test")
 public class PetClinicConcurrencyTests {
 
 	@LocalServerPort
 	private int port;
-
-	@Autowired
-	private OwnerRepository ownerRepository;
 
 	@Autowired
 	private RestTemplateBuilder restTemplateBuilder;
@@ -52,6 +46,14 @@ public class PetClinicConcurrencyTests {
 	@Autowired
 	private PetClient petClient;
 
+	@Autowired
+	ApplicationContext context;
+
+	@Test
+	void printApp() {
+		System.out.println(context.getId());
+	}
+
 	@Test
 	void checkProfile() {
 		System.out.println(Arrays.toString(env.getActiveProfiles()));
@@ -60,8 +62,6 @@ public class PetClinicConcurrencyTests {
 	@Test
 	public void testDuplicatePetNameRaceConditionIsBlocked() throws Exception {
 		int ownerId = 1;
-		Optional<Owner> initialOwnerOpt = ownerRepository.findById(ownerId);
-		assertThat(initialOwnerOpt).isPresent();
 
 		int initialPetCount = petClient.findByOwnerId(ownerId).size();
 		String duplicatePetName = "ConcurrencyTestPet";
