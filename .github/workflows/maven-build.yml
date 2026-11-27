@@ -25,3 +25,16 @@ jobs:
           file mvnw
           head -5 mvnw
           bash -x ./mvnw -B install
+
+      - name: Publish Test Results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: "**/target/surefire-reports/*.xml"
+
+      - name: Upload test reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: "**/target/surefire-reports/"
