@@ -22,17 +22,17 @@ jobs:
           cache: maven
 
       - name: Build petclinic-domain
-        run: mvn -B verify
+        run: mvn -B install
         working-directory: petclinic-domain
 
       - name: Build petclinic-api
-        run: mvn -B verify
+        run: mvn -B install
         working-directory: petclinic-api
 
       - name: Build pet-service
-        run: mvn -B verify
+        run: mvn -B install
         working-directory: pet-service
 
       - name: Build petclinic-web
-        run: mvn -B verify
+        run: mvn -B install
         working-directory: petclinic-web
