@@ -11,19 +11,28 @@ on:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        java: [ '17' ]
-
     steps:
       - uses: actions/checkout@v4
-      - name: Set up JDK ${{matrix.java}}
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: ${{matrix.java}}
-          distribution: 'adopt'
+          java-version: '17'
+          distribution: 'temurin'
           cache: maven
-      - name: Build with Maven Wrapper
+
+      - name: Build petclinic-domain
         run: ./mvnw -B verify
+        working-directory: petclinic-domain
+
+      - name: Build petclinic-api
+        run: ./mvnw -B verify
+        working-directory: petclinic-api
+
+      - name: Build pet-service
+        run: ./mvnw -B verify
+        working-directory: pet-service
+
+      - name: Build petclinic-web
+        run: ./mvnw -B verify
+        working-directory: petclinic-web
