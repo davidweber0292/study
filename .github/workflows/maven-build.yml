@@ -19,4 +19,9 @@ jobs:
           cache: maven
 
       - name: Build all modules
-        run: ./mvnw -B install
+        run: |
+          ls -la
+          ls -la .mvn/wrapper/
+          file mvnw
+          head -5 mvnw
+          bash -x ./mvnw -B install
