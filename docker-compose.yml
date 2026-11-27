@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16
+    container_name: petclinic-db
+    environment:
+      POSTGRES_USER: petclinic
+      POSTGRES_PASSWORD: petclinic
+      POSTGRES_DB: petclinic
+    ports:
+      - "5432:5432"
+    volumes:
+      - petclinic-data:/var/lib/postgresql/data
+
+  pet-service:
+    build:
+      context: .
+      dockerfile: pet-service/Dockerfile
+    container_name: petclinic-pet-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/petclinic
+      SPRING_DATASOURCE_USERNAME: petclinic
+      SPRING_DATASOURCE_PASSWORD: petclinic
+    ports:
+      - "8081:8081"
+    depends_on:
+      - db
+
+  petclinic-web:
+    build:
+      context: .
+      dockerfile: petclinic-web/Dockerfile
+    container_name: petclinic-web
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/petclinic
+      SPRING_DATASOURCE_USERNAME: petclinic
+      SPRING_DATASOURCE_PASSWORD: petclinic
+      services.pet.url: http://pet-service:8081
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+      - pet-service
+
+volumes:
+  petclinic-data:
