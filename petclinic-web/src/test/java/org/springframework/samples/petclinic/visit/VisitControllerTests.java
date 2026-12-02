@@ -75,6 +75,9 @@ class VisitControllerTests {
 	private PetClient petClient;
 
 	@MockitoBean
+	private VisitClient visitClient;
+
+	@MockitoBean
 	private VetService vetService;
 
 	@MockitoBean
@@ -91,7 +94,6 @@ class VisitControllerTests {
 		pet.setId(TEST_PET_ID);
 		given(this.ownerService.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
 		given(this.petClient.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(pet);
-		Visit visit = new Visit();
 	}
 
 	@Test

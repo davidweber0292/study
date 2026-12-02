@@ -117,8 +117,7 @@ class OwnerControllerTests {
 
 		PetDto max = pet();
 		given(petClient.findByOwnerId(TEST_OWNER_ID)).willReturn(List.of(max));
-		Visit visit = new Visit();
-		visit.setDate(LocalDate.now());
+		Visit visit = new Visit(LocalDate.now(), "", 1, 1);
 		List<PetDto> pets = petClient.findByOwnerId(TEST_OWNER_ID);
 		visitService.addVisit(pets.get(0).id(), visit);
 	}

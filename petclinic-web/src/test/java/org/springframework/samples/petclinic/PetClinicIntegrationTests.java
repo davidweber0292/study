@@ -31,6 +31,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.samples.petclinic.config.LocalPetClientConfig;
+import org.springframework.samples.petclinic.config.LocalVisitClientConfig;
 import org.springframework.samples.petclinic.vet.VetRepository;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.client.RestTemplate;
@@ -38,7 +39,7 @@ import org.springframework.web.client.RestTemplate;
 @ActiveProfiles("test")
 @SpringBootTest(classes = PetServiceApplication.class, webEnvironment = WebEnvironment.RANDOM_PORT,
 		properties = "logging.level.sql=DEBUG")
-@Import(LocalPetClientConfig.class)
+@Import({ LocalPetClientConfig.class, LocalVisitClientConfig.class })
 public class PetClinicIntegrationTests {
 
 	@LocalServerPort

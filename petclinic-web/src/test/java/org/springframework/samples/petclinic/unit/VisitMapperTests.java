@@ -27,7 +27,7 @@ public class VisitMapperTests {
 
 	@Test
 	void shouldMapVisitToDto() {
-		Visit visit = new Visit();
+		Visit visit = new Visit(LocalDate.now(), "TestDescription", 1, 1);
 		Vet vet = new Vet();
 		Specialty spec = new Specialty();
 		spec.setName("Radiology");
@@ -36,7 +36,6 @@ public class VisitMapperTests {
 		vet.setSpecialties(specs);
 		vet.setFirstName("John");
 		vet.setLastName("Doe");
-		visit.setDescription("TestDescription");
 		visit.setDate(LocalDate.now());
 		visit.setId(1);
 		visit.setVetId(1);
@@ -45,9 +44,9 @@ public class VisitMapperTests {
 
 		VisitMapper mapper = new VisitMapper(vetService);
 		VisitDto dto = mapper.toDto(visit);
-		assertThat(dto.description()).isEqualTo("TestDescription");
-		assertThat(dto.vetName()).isEqualTo("John Doe");
-		assertThat(dto.specialties()).containsExactly("Radiology");
+		assertThat(dto.getDescription()).isEqualTo("TestDescription");
+		assertThat(dto.getVetName()).isEqualTo("John Doe");
+		assertThat(dto.getSpecialties()).containsExactly("Radiology");
 	}
 
 }

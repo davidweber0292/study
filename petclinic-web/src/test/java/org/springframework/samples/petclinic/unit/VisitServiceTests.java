@@ -24,14 +24,14 @@ public class VisitServiceTests {
 	private VisitRepository visitRepository;
 
 	@InjectMocks
-	private VisitServiceImpl visitService;
+	private VisitService visitService;
 
 	@Mock
 	private VisitMapper visitMapper;
 
 	@Test
 	void shouldFindVisitsForPet() {
-		Visit visit = new Visit();
+		Visit visit = new Visit(LocalDate.now(), "TestDescription", 1, 1);
 		Vet vet = new Vet();
 		Specialty spec = new Specialty();
 		spec.setName("Radiology");
@@ -41,11 +41,10 @@ public class VisitServiceTests {
 		vet.setFirstName("John");
 		vet.setLastName("Doe");
 		visit.setDescription("TestDescription");
-		visit.setDate(LocalDate.now());
 		visit.setId(1);
 		visit.setVetId(1);
 
-		VisitDto dto = new VisitDto(1, "John Doe", LocalDate.now(), "TestDescription", List.of("Radiology"));
+		VisitDto dto = new VisitDto(1, 1, 1, "John Doe", LocalDate.now(), "TestDescription", List.of("Radiology"));
 
 		when(visitMapper.toDto(visit)).thenReturn(dto);
 
@@ -54,12 +53,12 @@ public class VisitServiceTests {
 
 		when(visitRepository.findByPetId(1)).thenReturn(List.of(visit));
 
-		List<VisitDto> list = visitService.findVisitsForPet(1);
+		List<VisitDto> list = visitService.findByPetId(1);
 		assertThat(list.size()).isEqualTo(1);
 		dto = list.get(0);
-		assertThat(dto.description()).isEqualTo("TestDescription");
-		assertThat(dto.vetName()).isEqualTo("John Doe");
-		assertThat(dto.specialties()).containsExactly("Radiology");
+		assertThat(dto.getDescription()).isEqualTo("TestDescription");
+		assertThat(dto.getVetName()).isEqualTo("John Doe");
+		assertThat(dto.getSpecialties()).containsExactly("Radiology");
 	}
 
 }

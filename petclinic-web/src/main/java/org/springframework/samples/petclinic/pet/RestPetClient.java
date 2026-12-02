@@ -1,5 +1,6 @@
 package org.springframework.samples.petclinic.pet;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -7,11 +8,12 @@ import org.springframework.web.client.RestClient;
 import java.util.List;
 
 @Component
+@Qualifier("pet")
 class RestPetClient implements PetClient {
 
 	private final RestClient restClient;
 
-	RestPetClient(RestClient restClient) {
+	RestPetClient(@Qualifier("pet") RestClient restClient) {
 		this.restClient = restClient;
 	}
 

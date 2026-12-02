@@ -53,13 +53,13 @@ class VisitController {
 
 	private final VetService vetService;
 
-	private final VisitService visitService;
+	private final VisitClient visitClient;
 
-	VisitController(OwnerService ownerService, PetClient petClient, VetService vetService, VisitService visitService) {
+	VisitController(OwnerService ownerService, PetClient petClient, VetService vetService, VisitClient visitClient) {
 		this.ownerService = ownerService;
 		this.petClient = petClient;
 		this.vetService = vetService;
-		this.visitService = visitService;
+		this.visitClient = visitClient;
 	}
 
 	@InitBinder("visit")
@@ -80,13 +80,13 @@ class VisitController {
 	 * @return Pet
 	 */
 	@ModelAttribute("visit")
-	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
+	public VisitDto loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
 			Map<String, Object> model) {
 
 		PetDto pet = petClient.findByOwnerIdAndPetId(ownerId, petId);
 
 		model.put("pet", pet);
-		return new Visit();
+		return new VisitDto();
 	}
 
 	@ModelAttribute("owner")
@@ -112,15 +112,15 @@ class VisitController {
 	// called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
 	@PreAuthorize("hasRole('OWNER')")
-	public String processNewVisitForm(@PathVariable int petId, @ModelAttribute @Valid Visit visit, BindingResult result,
-			RedirectAttributes redirectAttributes, Map<String, Object> model) {
+	public String processNewVisitForm(@PathVariable int petId, @ModelAttribute("visit") @Valid VisitDto visit,
+			BindingResult result, RedirectAttributes redirectAttributes, Map<String, Object> model) {
 
 		if (result.hasErrors()) {
 			model.put("vets", vetService.findAll());
 			return "pets/createOrUpdateVisitForm";
 		}
 
-		visitService.addVisit(petId, visit);
+		visitClient.addVisit(petId, visit);
 		redirectAttributes.addFlashAttribute("message", "Your visit has been booked");
 		return "redirect:/owners/{ownerId}";
 	}

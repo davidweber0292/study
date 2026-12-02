@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.samples.petclinic.PetServiceApplication;
+import org.springframework.samples.petclinic.config.LocalVisitClientConfig;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -15,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(classes = PetServiceApplication.class)
+@Import(LocalVisitClientConfig.class)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class PetVisitRestControllerTests {
@@ -24,7 +27,7 @@ class PetVisitRestControllerTests {
 
 	@Test
 	void shouldReturnVisitsForPet() throws Exception {
-		mockMvc.perform(get("/api/pets/7/visits"))
+		mockMvc.perform(get("/api/visits/7"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.length()").value(2))
 			.andExpect(jsonPath("$[0].vetName").value("James Carter"))

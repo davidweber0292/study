@@ -75,7 +75,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 @DataJpaTest
 @ContextConfiguration(classes = PetClinicApplication.class)
-@Import({ LocalPetClientConfig.class, PetServiceImpl.class, PetTypeServiceImpl.class, VisitServiceImpl.class,
+@Import({ LocalPetClientConfig.class, PetServiceImpl.class, PetTypeServiceImpl.class, VisitService.class,
 		VisitMapper.class, VetServiceImpl.class })
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = Replace.NONE)
@@ -232,16 +232,15 @@ class ClinicServiceTests {
 		Owner owner6 = optionalOwner.get();
 
 		PetDto pet7 = petClient.findByOwnerIdAndPetId(6, 7);
-		int found = visitService.findVisitsForPet(7).size();
-		Visit visit = new Visit();
-		visit.setDescription("test");
+		int found = visitService.findByPetId(7).size();
+		Visit visit = new Visit(LocalDate.now(), "test", 1, 1);
 		visit.setVetId(optionalVet.get().getId());
 
 		visitService.addVisit(pet7.getId(), visit);
 
-		assertThat(visitService.findVisitsForPet(7)) //
+		assertThat(visitService.findByPetId(7)) //
 			.hasSize(found + 1) //
-			.allMatch(value -> value.id() != null);
+			.allMatch(value -> value.getId() != null);
 	}
 
 	@Test
@@ -251,12 +250,12 @@ class ClinicServiceTests {
 		Owner owner6 = optionalOwner.get();
 
 		PetDto pet7 = petClient.findByOwnerIdAndPetId(6, 7);
-		Collection<VisitDto> visits = visitService.findVisitsForPet(7);
+		Collection<VisitDto> visits = visitService.findByPetId(7);
 
 		assertThat(visits) //
 			.hasSize(2) //
 			.element(0)
-			.extracting(VisitDto::date)
+			.extracting(VisitDto::getDate)
 			.isNotNull();
 	}
 
@@ -302,7 +301,7 @@ class ClinicServiceTests {
 
 		Optional<Vet> optionalVet = this.vets.findById(1);
 		Vet vet = optionalVet.get();
-		Visit visit = new Visit();
+		Visit visit = new Visit(LocalDate.now(), "Description for visit", 1, 1);
 		visit.setVetId(vet.getId());
 		visit.setDate(LocalDate.now());
 		visit.setDescription("Description for visit");
@@ -313,11 +312,11 @@ class ClinicServiceTests {
 		owner = this.owners.findById(1).get();
 
 		assertThat(pet).isNotNull();
-		Collection<VisitDto> visits = visitService.findVisitsForPet(pet.getId());
+		Collection<VisitDto> visits = visitService.findByPetId(pet.getId());
 		assertThat(visits).isNotEmpty();
 		VisitDto visit2 = visits.iterator().next();
-		assertThat(visit2.vetName()).isNotNull();
-		assertThat(visit2.vetName()).isEqualTo(vet.getFirstName() + " " + vet.getLastName());
+		assertThat(visit2.getVetName()).isNotNull();
+		assertThat(visit2.getVetName()).isEqualTo(vet.getFirstName() + " " + vet.getLastName());
 	}
 
 	@Test

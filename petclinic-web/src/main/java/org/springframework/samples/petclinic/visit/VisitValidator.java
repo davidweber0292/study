@@ -10,12 +10,12 @@ public class VisitValidator implements Validator {
 
 	@Override
 	public boolean supports(Class<?> clazz) {
-		return Visit.class.isAssignableFrom(clazz);
+		return VisitDto.class.isAssignableFrom(clazz);
 	}
 
 	@Override
 	public void validate(Object target, Errors errors) {
-		Visit visit = (Visit) target;
+		VisitDto visit = (VisitDto) target;
 
 		if (!StringUtils.hasText(visit.getDescription())) {
 			errors.rejectValue("description", "required");
