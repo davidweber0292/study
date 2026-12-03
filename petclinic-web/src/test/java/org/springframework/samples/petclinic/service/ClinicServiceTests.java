@@ -76,7 +76,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @DataJpaTest
 @ContextConfiguration(classes = PetClinicApplication.class)
 @Import({ LocalPetClientConfig.class, PetServiceImpl.class, PetTypeServiceImpl.class, VisitService.class,
-		VisitMapper.class, VetServiceImpl.class })
+		VisitMapper.class, VetServiceImpl.class, VisitDtoAssembler.class })
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 class ClinicServiceTests {
@@ -89,6 +89,9 @@ class ClinicServiceTests {
 
 	@Autowired
 	protected PetClient petClient;
+
+	@Autowired
+	protected VisitDtoAssembler visitDtoAssembler;
 
 	@Autowired
 	protected VisitService visitService;
@@ -313,8 +316,10 @@ class ClinicServiceTests {
 
 		assertThat(pet).isNotNull();
 		Collection<VisitDto> visits = visitService.findByPetId(pet.getId());
+
 		assertThat(visits).isNotEmpty();
 		VisitDto visit2 = visits.iterator().next();
+		visit2 = visitDtoAssembler.toDto(visit2);
 		assertThat(visit2.getVetName()).isNotNull();
 		assertThat(visit2.getVetName()).isEqualTo(vet.getFirstName() + " " + vet.getLastName());
 	}

@@ -81,6 +81,9 @@ class VisitControllerTests {
 	private VetService vetService;
 
 	@MockitoBean
+	private VisitDtoAssembler visitDtoAssembler;
+
+	@MockitoBean
 	private VisitService visitService;
 
 	@MockitoBean

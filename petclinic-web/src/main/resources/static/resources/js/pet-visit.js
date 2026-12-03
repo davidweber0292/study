@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const petId = container.dataset.petId;
 
-            fetch(`/api/visits/${petId}`)
+            fetch(`/api/visits/${petId}/visits`)
                 .then(response => response.json())
                 .then(visits => {
 

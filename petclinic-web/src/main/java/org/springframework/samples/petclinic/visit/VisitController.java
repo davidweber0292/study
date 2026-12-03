@@ -16,6 +16,7 @@
 package org.springframework.samples.petclinic.visit;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.samples.petclinic.owner.Owner;
@@ -27,11 +28,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.InitBinder;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -55,7 +52,8 @@ class VisitController {
 
 	private final VisitClient visitClient;
 
-	VisitController(OwnerService ownerService, PetClient petClient, VetService vetService, VisitClient visitClient) {
+	VisitController(OwnerService ownerService, PetClient petClient, VetService vetService,
+			VisitDtoAssembler visitDtoAssembler, VisitClient visitClient) {
 		this.ownerService = ownerService;
 		this.petClient = petClient;
 		this.vetService = vetService;

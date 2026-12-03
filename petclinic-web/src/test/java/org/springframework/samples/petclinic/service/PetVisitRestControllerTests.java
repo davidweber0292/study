@@ -7,6 +7,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.samples.petclinic.PetServiceApplication;
 import org.springframework.samples.petclinic.config.LocalVisitClientConfig;
+import org.springframework.samples.petclinic.visit.VisitClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -27,7 +28,7 @@ class PetVisitRestControllerTests {
 
 	@Test
 	void shouldReturnVisitsForPet() throws Exception {
-		mockMvc.perform(get("/api/visits/7"))
+		mockMvc.perform(get("/api/visits/7/visits"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.length()").value(2))
 			.andExpect(jsonPath("$[0].vetName").value("James Carter"))

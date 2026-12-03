@@ -18,6 +18,7 @@
     <module>petclinic-domain</module>
     <module>petclinic-web</module>
     <module>pet-service</module>
+      <module>visit-service</module>
   </modules>
 
   <properties>
