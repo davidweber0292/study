@@ -60,7 +60,7 @@
       <groupId>org.springframework.samples</groupId>
       <artifactId>visit-service</artifactId>
       <version>${project.version}</version>
-      <!--scope>test</1scope-->
+      <scope>test</scope>
     </dependency>
     <!-- Spring and Spring Boot dependencies -->
     <dependency>

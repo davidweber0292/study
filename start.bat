@@ -1,1 +1,1 @@
-start "pet-service" cmd /k "java -jar pet-service\target\pet-service-4.0.0-SNAPSHOT-exec.jar" & start "petclinic-web" cmd /k "java -jar petclinic-web\target\petclinic-web-4.0.0-SNAPSHOT.jar"
+start "pet-service" cmd /k "java -jar pet-service\target\pet-service-4.0.0-SNAPSHOT-exec.jar" & start "petclinic-web" cmd /k "java -jar petclinic-web\target\petclinic-web-4.0.0-SNAPSHOT.jar" & start "visit-service" cmd /k "java -jar visit-service\target\visit-service-4.0.0-SNAPSHOT-exec.jar"

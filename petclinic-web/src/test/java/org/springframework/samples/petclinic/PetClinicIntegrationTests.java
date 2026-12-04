@@ -37,8 +37,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.client.RestTemplate;
 
 @ActiveProfiles("test")
-@SpringBootTest(classes = PetServiceApplication.class, webEnvironment = WebEnvironment.RANDOM_PORT,
-		properties = "logging.level.sql=DEBUG")
+@SpringBootTest(classes = { PetServiceApplication.class, VisitServiceApplicationKt.class },
+		webEnvironment = WebEnvironment.RANDOM_PORT, properties = "logging.level.sql=DEBUG")
 @Import({ LocalPetClientConfig.class, LocalVisitClientConfig.class })
 public class PetClinicIntegrationTests {
 

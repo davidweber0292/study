@@ -175,7 +175,6 @@ class OwnerController {
 	 */
 	@GetMapping("/owners/{ownerId}")
 	public ModelAndView showOwner(@PathVariable("ownerId") int ownerId) {
-		System.out.println("PetClient = " + petClient.getClass().getName());
 		ModelAndView mav = new ModelAndView("owners/ownerDetails");
 		Owner owner = this.ownerService.findById(ownerId)
 			.orElseThrow(() -> new IllegalArgumentException(
