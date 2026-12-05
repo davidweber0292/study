@@ -22,8 +22,8 @@ import java.text.ParseException;
 import java.util.Locale;
 
 /**
- * Instructs Spring MVC on how to parse and print elements of type 'PetType'. Starting
- * from Spring 3.0, Formatters have come as an improvement in comparison to legacy
+ * Instructs Spring MVC on how to parse and print elements of type 'Vet'. Starting from
+ * Spring 3.0, Formatters have come as an improvement in comparison to legacy
  * PropertyEditors. See the following links for more details: - The Spring ref doc:
  * https://docs.spring.io/spring-framework/docs/current/spring-framework-reference/core.html#format
  *
@@ -32,21 +32,21 @@ import java.util.Locale;
  * @author Michael Isvy
  */
 @Component
-public class VetFormatter implements Formatter<Vet> {
+public class VetFormatter implements Formatter<VetDto> {
 
-	private final VetRepository vets;
+	private final VetClient vets;
 
-	public VetFormatter(VetRepository vets) {
+	public VetFormatter(VetClient vets) {
 		this.vets = vets;
 	}
 
 	@Override
-	public String print(Vet vet, Locale locale) {
+	public String print(VetDto vet, Locale locale) {
 		return String.valueOf(vet.getId());
 	}
 
 	@Override
-	public Vet parse(String text, Locale locale) throws ParseException {
+	public VetDto parse(String text, Locale locale) throws ParseException {
 		Integer id = Integer.valueOf(text);
 		return vets.findById(id).orElse(null);
 	}

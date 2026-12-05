@@ -18,7 +18,7 @@
       <tr th:each="vet : ${listVets}">
         <td><a th:href="@{/vets/__${vet.id}__}" th:text="${vet.firstName + ' ' + vet.lastName}" /></a></td>
         <td>
-          <span th:each="specialty : ${vet.specialties}" th:text="${specialty.name + ' '}" /> <span
+          <span th:each="specialty : ${vet.specialties}" th:text="${specialty + ' '}" /> <span
             th:if="${vet.nrOfSpecialties == 0}" th:text="#{none}">none</span>
         </td>
         <td></td>

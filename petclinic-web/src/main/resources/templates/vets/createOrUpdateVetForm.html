@@ -12,8 +12,8 @@
       <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
       <select multiple="multiple" th:field="*{specialties}">
         <option th:each="item : ${specialities}"
-                th:value="${item.id}"
-                th:text="${item.name}">
+                th:value="${item}"
+                th:text="${item}">
         </option>
       </select>
     </div>

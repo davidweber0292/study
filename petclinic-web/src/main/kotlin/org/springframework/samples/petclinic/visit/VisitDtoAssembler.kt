@@ -19,7 +19,7 @@ class VisitDtoAssembler(private val vetService: VetService)
             vetName = vet?.let { "${it.firstName} ${it.lastName}" } ?: "",
             date = visit.date,
             description = visit.description,
-            specialties = vet?.specialties?.map { it.name } ?: emptyList()
+            specialties = vet?.getSpecialties()?.map { it.name } ?: emptyList()
         )
     }
 }

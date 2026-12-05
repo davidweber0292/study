@@ -19,6 +19,7 @@
     <module>petclinic-web</module>
     <module>pet-service</module>
       <module>visit-service</module>
+    <module>vet-service</module>
   </modules>
 
   <properties>

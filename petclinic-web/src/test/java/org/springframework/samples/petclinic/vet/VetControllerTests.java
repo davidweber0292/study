@@ -34,6 +34,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
@@ -54,42 +55,37 @@ class VetControllerTests {
 	private MockMvc mockMvc;
 
 	@MockitoBean
-	private VetRepository vetsRepo;
-
-	@MockitoBean
 	private VetService vets;
 
 	@MockitoBean
-	private SpecialityRepository specRepo;
+	private VetClient vetClient;
 
 	@MockitoBean
 	private SpecialtiesService specialities;
 
-	private Vet james() {
-		Vet james = new Vet();
+	private VetDto james() {
+		VetDto james = new VetDto();
 		james.setFirstName("James");
 		james.setLastName("Carter");
 		james.setId(1);
 		return james;
 	}
 
-	private Vet helen() {
-		Vet helen = new Vet();
+	private VetDto helen() {
+		VetDto helen = new VetDto();
 		helen.setFirstName("Helen");
 		helen.setLastName("Leary");
 		helen.setId(2);
 		Specialty radiology = new Specialty();
-		radiology.setId(1);
-		radiology.setName("radiology");
-		helen.addSpecialty(radiology);
+		helen.setSpecialties(List.of("radiology"));
 		return helen;
 	}
 
 	@BeforeEach
 	void setup() {
-		given(this.vets.findAll()).willReturn(Lists.newArrayList(james(), helen()));
-		given(this.vets.findAll(any(Pageable.class)))
-			.willReturn(new PageImpl<Vet>(Lists.newArrayList(james(), helen())));
+		given(this.vetClient.findAll()).willReturn(Lists.newArrayList(james(), helen()));
+		given(this.vetClient.findAll(any(Pageable.class)))
+			.willReturn(new PageImpl<VetDto>(Lists.newArrayList(james(), helen())));
 
 	}
 

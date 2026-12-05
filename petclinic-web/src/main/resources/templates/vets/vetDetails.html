@@ -21,7 +21,7 @@
     </tr>
     <tr>
       <th th:text="#{specialties}">Specialities</th>
-      <td><span th:each="specialty : ${vet.specialties}" th:text="${specialty.name + ' '}" /> <span
+      <td><span th:each="specialty : ${vet.specialties}" th:text="${specialty + ' '}" /> <span
         th:if="${vet.nrOfSpecialties == 0}" th:text="#{none}">none</span></td>
     </tr>
   </table>

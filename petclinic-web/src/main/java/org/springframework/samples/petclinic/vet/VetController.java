@@ -17,8 +17,6 @@ package org.springframework.samples.petclinic.vet;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -45,10 +43,13 @@ class VetController {
 
 	private final SpecialtiesService specialtiesService;
 
+	private final VetClient vetClient;
+
 	private final VetService vetService;
 
-	public VetController(SpecialtiesService specialtiesService, VetService vetService) {
+	public VetController(SpecialtiesService specialtiesService, VetClient vetClient, VetService vetService) {
 		this.specialtiesService = specialtiesService;
+		this.vetClient = vetClient;
 		this.vetService = vetService;
 	}
 
@@ -58,9 +59,9 @@ class VetController {
 	}
 
 	@ModelAttribute("vet")
-	public Vet findVet(@PathVariable(name = "vetId", required = false) Integer vetId) {
-		return vetId == null ? new Vet()
-				: vetService.findById(vetId)
+	public VetDto findVet(@PathVariable(name = "vetId", required = false) Integer vetId) {
+		return vetId == null ? new VetDto()
+				: vetClient.findById(vetId)
 					.orElseThrow(() -> new IllegalArgumentException(
 							"Veterinarian not found with id: " + vetId + ". Please ensure the ID is correct "));
 	}
@@ -68,7 +69,7 @@ class VetController {
 	@GetMapping("/vets.html")
 	public String showVetList(@RequestParam(defaultValue = "1") int page, Model model,
 			RedirectAttributes redirectAttributes) {
-		Page<Vet> paginated = findPaginated(page);
+		Page<VetDto> paginated = findPaginated(page);
 		if (page < 1 || page > Math.max(paginated.getTotalPages(), 1)) {
 			redirectAttributes.addAttribute("page", 1);
 			return "redirect:/vets.html";
@@ -76,8 +77,8 @@ class VetController {
 		return addPaginationModel(page, paginated, model);
 	}
 
-	private String addPaginationModel(int page, Page<Vet> paginated, Model model) {
-		List<Vet> listVets = paginated.getContent();
+	private String addPaginationModel(int page, Page<VetDto> paginated, Model model) {
+		List<VetDto> listVets = paginated.getContent();
 		model.addAttribute("currentPage", page);
 		model.addAttribute("totalPages", paginated.getTotalPages());
 		model.addAttribute("totalItems", paginated.getTotalElements());
@@ -85,17 +86,17 @@ class VetController {
 		return "vets/vetList";
 	}
 
-	private Page<Vet> findPaginated(int page) {
+	private Page<VetDto> findPaginated(int page) {
 		int pageSize = 5;
 		int safePage = Math.max(page, 1);
 		Pageable pageable = PageRequest.of(safePage - 1, pageSize);
-		return vetService.findAll(pageable);
+		return vetClient.findAll(pageable);
 	}
 
 	@GetMapping("/api/vets")
 	@ResponseBody
-	public Collection<Vet> vets() {
-		return vetService.findAll();
+	public Collection<VetDto> vets() {
+		return vetClient.findAll();
 	}
 
 	@GetMapping({ "/vets" })
@@ -103,7 +104,7 @@ class VetController {
 		// Here we are returning an object of type 'Vets' rather than a collection of Vet
 		// objects so it is simpler for JSon/Object mapping
 		Vets vets = new Vets();
-		vets.getVetList().addAll(vetService.findAll());
+		vets.getVetList().addAll(vetClient.findAll());
 		return vets;
 	}
 
@@ -113,24 +114,24 @@ class VetController {
 	}
 
 	@ModelAttribute("specialities")
-	public Collection<Specialty> populateSpecialities() {
-		return this.specialtiesService.findSpecialities();
+	public Collection<String> populateSpecialities() {
+		return vetClient.findSpecialities();
 	}
 
 	@PostMapping("/vets/new")
-	public String processCreationForm(@Valid Vet vet, BindingResult result, RedirectAttributes redirectAttributes) {
+	public String processCreationForm(@Valid VetDto vet, BindingResult result, RedirectAttributes redirectAttributes) {
 		if (result.hasErrors()) {
 			redirectAttributes.addFlashAttribute("error", "There was an error in creating the veterinarian.");
 			return VIEWS_VET_CREATE_OR_UPDATE_FORM;
 		}
 
-		vetService.save(vet);
+		vetClient.save(vet);
 		redirectAttributes.addFlashAttribute("message", "New Veterinarian Created");
 		return "redirect:/vets/" + vet.getId();
 	}
 
 	@PostMapping("/vets/{vetId}/edit")
-	public String processUpdateVetForm(@Valid Vet vet, BindingResult result, @PathVariable("vetId") int vetId,
+	public String processUpdateVetForm(@Valid VetDto vet, BindingResult result, @PathVariable("vetId") int vetId,
 			RedirectAttributes redirectAttributes) {
 		if (result.hasErrors()) {
 			redirectAttributes.addFlashAttribute("error", "There was an error in updating the veterinarian.");
@@ -138,7 +139,7 @@ class VetController {
 		}
 
 		vet.setId(vetId);
-		vetService.save(vet);
+		vetClient.save(vet);
 		redirectAttributes.addFlashAttribute("message", "Veterinarian Values Updated");
 		return "redirect:/vets/{vetId}";
 	}
@@ -156,7 +157,7 @@ class VetController {
 	@GetMapping("/vets/{vetId}")
 	public ModelAndView showVet(@PathVariable("vetId") int vetId) {
 		ModelAndView mav = new ModelAndView("vets/vetDetails");
-		Vet vet = this.vetService.findById(vetId)
+		VetDto vet = this.vetClient.findById(vetId)
 			.orElseThrow(() -> new IllegalArgumentException(
 					"Veterinarian not found with id: " + vetId + ". Please ensure the ID is correct "));
 		mav.addObject(vet);
