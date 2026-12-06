@@ -22,6 +22,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.samples.petclinic.common.PageMapper;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -90,13 +91,7 @@ class VetController {
 		int pageSize = 5;
 		int safePage = Math.max(page, 1);
 		Pageable pageable = PageRequest.of(safePage - 1, pageSize);
-		return vetClient.findAll(pageable);
-	}
-
-	@GetMapping("/api/vets")
-	@ResponseBody
-	public Collection<VetDto> vets() {
-		return vetClient.findAll();
+		return PageMapper.fromResponse(vetClient.findAll(pageable));
 	}
 
 	@GetMapping({ "/vets" })

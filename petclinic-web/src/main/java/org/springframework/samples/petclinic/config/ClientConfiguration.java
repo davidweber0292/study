@@ -28,4 +28,10 @@ public class ClientConfiguration {
 		return createClient(url);
 	}
 
+	@Bean
+	@Qualifier("vet")
+	public RestClient vetApiClient(@Value("${services.vet.url}") String url) {
+		return createClient(url);
+	}
+
 }

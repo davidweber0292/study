@@ -26,6 +26,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.samples.petclinic.PetClinicApplication;
+import org.springframework.samples.petclinic.common.PageResponse;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -84,8 +85,9 @@ class VetControllerTests {
 	@BeforeEach
 	void setup() {
 		given(this.vetClient.findAll()).willReturn(Lists.newArrayList(james(), helen()));
+		var vets = Lists.newArrayList(james(), helen());
 		given(this.vetClient.findAll(any(Pageable.class)))
-			.willReturn(new PageImpl<VetDto>(Lists.newArrayList(james(), helen())));
+			.willReturn(new PageResponse<VetDto>(vets, 0, vets.size(), vets.size(), 1, true, true, false, false));
 
 	}
 
