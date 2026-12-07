@@ -74,7 +74,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @DataJpaTest
 @ContextConfiguration(classes = PetClinicApplication.class)
 @Import({ LocalPetClientConfig.class, PetServiceImpl.class, PetTypeServiceImpl.class, VisitService.class,
-		VisitMapper.class, VetServiceImpl.class, LocalVetClient.class,VisitDtoAssembler.class })
+		VisitMapper.class, VetServiceImpl.class, LocalVetClient.class, VisitDtoAssembler.class })
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 class ClinicServiceTests {
