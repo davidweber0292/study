@@ -42,16 +42,10 @@ class VetController {
 
 	private static final String VIEWS_VET_CREATE_OR_UPDATE_FORM = "vets/createOrUpdateVetForm";
 
-	private final SpecialtiesService specialtiesService;
-
 	private final VetClient vetClient;
 
-	private final VetService vetService;
-
-	public VetController(SpecialtiesService specialtiesService, VetClient vetClient, VetService vetService) {
-		this.specialtiesService = specialtiesService;
+	public VetController(VetClient vetClient) {
 		this.vetClient = vetClient;
-		this.vetService = vetService;
 	}
 
 	@InitBinder

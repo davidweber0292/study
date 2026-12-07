@@ -23,7 +23,7 @@ import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerService;
 import org.springframework.samples.petclinic.pet.PetClient;
 import org.springframework.samples.petclinic.pet.PetDto;
-import org.springframework.samples.petclinic.vet.VetService;
+import org.springframework.samples.petclinic.vet.VetClient;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -48,15 +48,15 @@ class VisitController {
 
 	private final PetClient petClient;
 
-	private final VetService vetService;
+	private final VetClient vetClient;
 
 	private final VisitClient visitClient;
 
-	VisitController(OwnerService ownerService, PetClient petClient, VetService vetService,
-			VisitDtoAssembler visitDtoAssembler, VisitClient visitClient) {
+	VisitController(OwnerService ownerService, PetClient petClient, VisitDtoAssembler visitDtoAssembler,
+			VetClient vetClient, VisitClient visitClient) {
 		this.ownerService = ownerService;
 		this.petClient = petClient;
-		this.vetService = vetService;
+		this.vetClient = vetClient;
 		this.visitClient = visitClient;
 	}
 
@@ -102,7 +102,7 @@ class VisitController {
 	// called
 	@GetMapping("/owners/{ownerId}/pets/{petId}/visits/new")
 	public String initNewVisitForm(Map<String, Object> model) {
-		model.put("vets", vetService.findAll());
+		model.put("vets", vetClient.findAll());
 		return "pets/createOrUpdateVisitForm";
 	}
 
@@ -114,7 +114,7 @@ class VisitController {
 			BindingResult result, RedirectAttributes redirectAttributes, Map<String, Object> model) {
 
 		if (result.hasErrors()) {
-			model.put("vets", vetService.findAll());
+			model.put("vets", vetClient.findAll());
 			return "pets/createOrUpdateVisitForm";
 		}
 

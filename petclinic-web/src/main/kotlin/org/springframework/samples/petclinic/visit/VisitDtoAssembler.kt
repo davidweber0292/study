@@ -1,15 +1,15 @@
 package org.springframework.samples.petclinic.visit
 
-import org.springframework.samples.petclinic.vet.VetService
+import org.springframework.samples.petclinic.vet.VetClient
 import org.springframework.stereotype.Component
 
 @Component
-class VisitDtoAssembler(private val vetService: VetService)
+class VisitDtoAssembler(private val vetClient: VetClient)
 {
     fun toDto(visit: VisitDto): VisitDto {
 
         val vet = visit.vetId?.let {
-            vetService.findById(it).orElse(null)
+            vetClient.findById(it).orElse(null)
         }
 
         return VisitDto(
@@ -19,7 +19,7 @@ class VisitDtoAssembler(private val vetService: VetService)
             vetName = vet?.let { "${it.firstName} ${it.lastName}" } ?: "",
             date = visit.date,
             description = visit.description,
-            specialties = vet?.getSpecialties()?.map { it.name } ?: emptyList()
+            specialties = vet?.specialties ?: emptyList()
         )
     }
 }

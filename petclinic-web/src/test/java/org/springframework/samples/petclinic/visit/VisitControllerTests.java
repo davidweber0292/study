@@ -34,6 +34,7 @@ import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
 import org.springframework.samples.petclinic.owner.OwnerService;
 import org.springframework.samples.petclinic.pet.*;
+import org.springframework.samples.petclinic.vet.VetClient;
 import org.springframework.samples.petclinic.vet.VetRepository;
 import org.springframework.samples.petclinic.vet.VetService;
 import org.springframework.test.context.ActiveProfiles;
@@ -79,6 +80,9 @@ class VisitControllerTests {
 
 	@MockitoBean
 	private VetService vetService;
+
+	@MockitoBean
+	private VetClient vetClient;
 
 	@MockitoBean
 	private VisitDtoAssembler visitDtoAssembler;

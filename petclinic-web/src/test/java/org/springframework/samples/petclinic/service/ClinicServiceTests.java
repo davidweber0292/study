@@ -29,9 +29,7 @@ import org.springframework.samples.petclinic.config.LocalPetClientConfig;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
 import org.springframework.samples.petclinic.pet.*;
-import org.springframework.samples.petclinic.vet.Vet;
-import org.springframework.samples.petclinic.vet.VetRepository;
-import org.springframework.samples.petclinic.vet.VetServiceImpl;
+import org.springframework.samples.petclinic.vet.*;
 import org.springframework.samples.petclinic.visit.*;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
@@ -76,7 +74,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @DataJpaTest
 @ContextConfiguration(classes = PetClinicApplication.class)
 @Import({ LocalPetClientConfig.class, PetServiceImpl.class, PetTypeServiceImpl.class, VisitService.class,
-		VisitMapper.class, VetServiceImpl.class, VisitDtoAssembler.class })
+		VisitMapper.class, VetServiceImpl.class, LocalVetClient.class,VisitDtoAssembler.class })
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 class ClinicServiceTests {
@@ -86,6 +84,9 @@ class ClinicServiceTests {
 
 	@Autowired
 	protected VetRepository vets;
+
+	@Autowired
+	protected VetClient vetClient;
 
 	@Autowired
 	protected PetClient petClient;
