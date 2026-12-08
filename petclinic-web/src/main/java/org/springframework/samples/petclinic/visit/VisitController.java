@@ -16,10 +16,11 @@
 package org.springframework.samples.petclinic.visit;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.samples.petclinic.owner.Owner;
+import org.springframework.samples.petclinic.owner.OwnerClient;
+import org.springframework.samples.petclinic.owner.OwnerDto;
 import org.springframework.samples.petclinic.owner.OwnerService;
 import org.springframework.samples.petclinic.pet.PetClient;
 import org.springframework.samples.petclinic.pet.PetDto;
@@ -44,7 +45,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 class VisitController {
 
-	private final OwnerService ownerService;
+	private final OwnerClient ownerClient;
 
 	private final PetClient petClient;
 
@@ -53,8 +54,8 @@ class VisitController {
 	private final VisitClient visitClient;
 
 	VisitController(OwnerService ownerService, PetClient petClient, VisitDtoAssembler visitDtoAssembler,
-			VetClient vetClient, VisitClient visitClient) {
-		this.ownerService = ownerService;
+			OwnerClient ownerClient, VetClient vetClient, VisitClient visitClient) {
+		this.ownerClient = ownerClient;
 		this.petClient = petClient;
 		this.vetClient = vetClient;
 		this.visitClient = visitClient;
@@ -88,8 +89,8 @@ class VisitController {
 	}
 
 	@ModelAttribute("owner")
-	public Owner loadOwner(@PathVariable("ownerId") int ownerId, Map<String, Object> model) {
-		return ownerService.findById(ownerId)
+	public OwnerDto loadOwner(@PathVariable("ownerId") int ownerId, Map<String, Object> model) {
+		return ownerClient.findById(ownerId)
 			.orElseThrow(() -> new IllegalArgumentException("Owner with id " + ownerId + " not found."));
 	}
 

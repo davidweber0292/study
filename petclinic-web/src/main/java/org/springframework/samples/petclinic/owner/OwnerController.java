@@ -20,6 +20,7 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.samples.petclinic.common.PageMapper;
 import org.springframework.samples.petclinic.pet.PetClient;
 import org.springframework.samples.petclinic.pet.PetDto;
 import org.springframework.stereotype.Controller;
@@ -45,12 +46,12 @@ class OwnerController {
 
 	private static final String VIEWS_OWNER_CREATE_OR_UPDATE_FORM = "owners/createOrUpdateOwnerForm";
 
-	private final OwnerService ownerService;
+	private final OwnerClient ownerClient;
 
 	private final PetClient petClient;
 
-	OwnerController(OwnerService ownerService, PetClient petClient, PetClient petClient1) {
-		this.ownerService = ownerService;
+	OwnerController(PetClient petClient, OwnerClient ownerClient, PetClient petClient1) {
+		this.ownerClient = ownerClient;
 		this.petClient = petClient1;
 	}
 
@@ -60,9 +61,9 @@ class OwnerController {
 	}
 
 	@ModelAttribute("owner")
-	public Owner findOwner(@PathVariable(name = "ownerId", required = false) Integer ownerId) {
-		return ownerId == null ? new Owner()
-				: ownerService.findById(ownerId)
+	public OwnerDto findOwner(@PathVariable(name = "ownerId", required = false) Integer ownerId) {
+		return ownerId == null ? new OwnerDto()
+				: ownerClient.findById(ownerId)
 					.orElseThrow(() -> new IllegalArgumentException("Owner not found with id: " + ownerId
 							+ ". Please ensure the ID is correct " + "and the owner exists in the database."));
 	}
@@ -73,13 +74,14 @@ class OwnerController {
 	}
 
 	@PostMapping("/owners/new")
-	public String processCreationForm(@Valid Owner owner, BindingResult result, RedirectAttributes redirectAttributes) {
+	public String processCreationForm(@Valid OwnerDto owner, BindingResult result,
+			RedirectAttributes redirectAttributes) {
 		if (result.hasErrors()) {
 			redirectAttributes.addFlashAttribute("error", "There was an error in creating the owner.");
 			return VIEWS_OWNER_CREATE_OR_UPDATE_FORM;
 		}
 
-		ownerService.save(owner);
+		ownerClient.save(owner);
 		redirectAttributes.addFlashAttribute("message", "New Owner Created");
 		return "redirect:/owners/" + owner.getId();
 	}
@@ -90,7 +92,7 @@ class OwnerController {
 	}
 
 	@GetMapping("/owners")
-	public String processFindForm(@RequestParam(defaultValue = "1") int page, Owner owner, BindingResult result,
+	public String processFindForm(@RequestParam(defaultValue = "1") int page, OwnerDto owner, BindingResult result,
 			Model model, RedirectAttributes redirectAttributes) {
 		// allow parameterless GET request for /owners to return all records
 		String lastName = owner.getLastName();
@@ -102,7 +104,7 @@ class OwnerController {
 		}
 
 		// find owners by last name
-		Page<Owner> ownersResults = findPaginatedForOwnersLastName(page, lastName);
+		Page<OwnerDto> ownersResults = findPaginatedForOwnersLastName(page, lastName);
 		if (page < 1 || page > Math.max(ownersResults.getTotalPages(), 1)) {
 			redirectAttributes.addAttribute("page", 1);
 			if (!lastName.isEmpty()) {
@@ -127,8 +129,8 @@ class OwnerController {
 		return addPaginationModel(page, model, ownersResults);
 	}
 
-	private String addPaginationModel(int page, Model model, Page<Owner> paginated) {
-		List<Owner> listOwners = paginated.getContent();
+	private String addPaginationModel(int page, Model model, Page<OwnerDto> paginated) {
+		List<OwnerDto> listOwners = paginated.getContent();
 		model.addAttribute("currentPage", page);
 		model.addAttribute("totalPages", paginated.getTotalPages());
 		model.addAttribute("totalItems", paginated.getTotalElements());
@@ -136,17 +138,11 @@ class OwnerController {
 		return "owners/ownersList";
 	}
 
-	private Page<Owner> findPaginatedForOwnersLastName(int page, String lastname) {
+	private Page<OwnerDto> findPaginatedForOwnersLastName(int page, String lastname) {
 		int pageSize = 5;
 		int validatedPage = Math.max(page, 1);
 		Pageable pageable = PageRequest.of(validatedPage - 1, pageSize);
-		return ownerService.findByLastNameStartingWith(lastname, pageable);
-	}
-
-	@GetMapping("/api/owners")
-	@ResponseBody
-	public List<Owner> owners() {
-		return ownerService.findAll();
+		return PageMapper.fromResponse(ownerClient.findByLastNameStartingWith(lastname, pageable));
 	}
 
 	@GetMapping("/owners/{ownerId}/edit")
@@ -155,15 +151,15 @@ class OwnerController {
 	}
 
 	@PostMapping("/owners/{ownerId}/edit")
-	public String processUpdateOwnerForm(@Valid Owner owner, BindingResult result, @PathVariable("ownerId") int ownerId,
-			RedirectAttributes redirectAttributes) {
+	public String processUpdateOwnerForm(@Valid @ModelAttribute("owner") OwnerDto owner, BindingResult result,
+			@PathVariable("ownerId") int ownerId, RedirectAttributes redirectAttributes) {
 		if (result.hasErrors()) {
 			redirectAttributes.addFlashAttribute("error", "There was an error in updating the owner.");
 			return VIEWS_OWNER_CREATE_OR_UPDATE_FORM;
 		}
 
 		owner.setId(ownerId);
-		this.ownerService.save(owner);
+		this.ownerClient.save(owner);
 		redirectAttributes.addFlashAttribute("message", "Owner Values Updated");
 		return "redirect:/owners/{ownerId}";
 	}
@@ -176,7 +172,7 @@ class OwnerController {
 	@GetMapping("/owners/{ownerId}")
 	public ModelAndView showOwner(@PathVariable("ownerId") int ownerId) {
 		ModelAndView mav = new ModelAndView("owners/ownerDetails");
-		Owner owner = this.ownerService.findById(ownerId)
+		OwnerDto owner = this.ownerClient.findById(ownerId)
 			.orElseThrow(() -> new IllegalArgumentException(
 					"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
 		List<PetDto> pets = petClient.findByOwnerId(ownerId);

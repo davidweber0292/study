@@ -25,6 +25,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.samples.petclinic.PetClinicApplication;
+import org.springframework.samples.petclinic.common.PageResponse;
 import org.springframework.samples.petclinic.pet.*;
 import org.springframework.samples.petclinic.visit.Visit;
 import org.springframework.samples.petclinic.visit.VisitRepository;
@@ -68,6 +69,9 @@ class OwnerControllerTests {
 	private OwnerService owners;
 
 	@MockitoBean
+	private OwnerClient ownerClient;
+
+	@MockitoBean
 	private VisitRepository visitRepository;
 
 	@MockitoBean
@@ -79,8 +83,8 @@ class OwnerControllerTests {
 	@MockitoBean
 	private PetClient petClient;
 
-	private Owner george() throws DuplicatePetNameException {
-		Owner george = new Owner();
+	private OwnerDto george() throws DuplicatePetNameException {
+		OwnerDto george = new OwnerDto();
 		george.setId(TEST_OWNER_ID);
 		george.setFirstName("George");
 		george.setLastName("Franklin");
@@ -110,10 +114,10 @@ class OwnerControllerTests {
 	@BeforeEach
 	void setup() throws DuplicatePetNameException {
 
-		Owner george = george();
-		given(this.owners.findByLastNameStartingWith(eq("Franklin"), any(Pageable.class)))
-			.willReturn(new PageImpl<>(List.of(george)));
-		given(this.owners.findById(TEST_OWNER_ID)).willReturn(Optional.of(george));
+		OwnerDto george = george();
+		given(this.ownerClient.findByLastNameStartingWith(eq("Franklin"), any(Pageable.class)))
+			.willReturn(PageResponse.Companion.of(List.of(george)));
+		given(this.ownerClient.findById(TEST_OWNER_ID)).willReturn(Optional.of(george));
 
 		PetDto max = pet();
 		given(petClient.findByOwnerId(TEST_OWNER_ID)).willReturn(List.of(max));
@@ -146,9 +150,9 @@ class OwnerControllerTests {
 		mockMvc
 			.perform(post("/owners/new").param("firstName", "Joe").param("lastName", "Bloggs").param("city", "London"))
 			.andExpect(status().isOk())
-			.andExpect(model().attributeHasErrors("owner"))
-			.andExpect(model().attributeHasFieldErrors("owner", "address"))
-			.andExpect(model().attributeHasFieldErrors("owner", "telephone"))
+			.andExpect(model().attributeHasErrors("ownerDto"))
+			.andExpect(model().attributeHasFieldErrors("ownerDto", "address"))
+			.andExpect(model().attributeHasFieldErrors("ownerDto", "telephone"))
 			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
 	}
 
@@ -161,9 +165,9 @@ class OwnerControllerTests {
 				.param("city", "C".repeat(81))
 				.param("telephone", "1316761638"))
 			.andExpect(status().isOk())
-			.andExpect(model().attributeHasErrors("owner"))
-			.andExpect(model().attributeHasFieldErrors("owner", "city"))
-			.andExpect(model().attributeHasFieldErrorCode("owner", "city", "Size"))
+			.andExpect(model().attributeHasErrors("ownerDto"))
+			.andExpect(model().attributeHasFieldErrors("ownerDto", "city"))
+			.andExpect(model().attributeHasFieldErrorCode("ownerDto", "city", "Size"))
 			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
 	}
 
@@ -176,9 +180,9 @@ class OwnerControllerTests {
 				.param("city", "London")
 				.param("telephone", "1316761638"))
 			.andExpect(status().isOk())
-			.andExpect(model().attributeHasErrors("owner"))
-			.andExpect(model().attributeHasFieldErrors("owner", "address"))
-			.andExpect(model().attributeHasFieldErrorCode("owner", "address", "Size"))
+			.andExpect(model().attributeHasErrors("ownerDto"))
+			.andExpect(model().attributeHasFieldErrors("ownerDto", "address"))
+			.andExpect(model().attributeHasFieldErrorCode("ownerDto", "address", "Size"))
 			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
 	}
 
@@ -192,8 +196,8 @@ class OwnerControllerTests {
 
 	@Test
 	void processFindFormSuccess() throws Exception, DuplicatePetNameException {
-		Page<Owner> tasks = new PageImpl<>(List.of(george(), new Owner()));
-		when(this.owners.findByLastNameStartingWith(anyString(), any(Pageable.class))).thenReturn(tasks);
+		PageResponse<OwnerDto> tasks = PageResponse.of(List.of(george(), new OwnerDto()));
+		when(this.ownerClient.findByLastNameStartingWith(anyString(), any(Pageable.class))).thenReturn(tasks);
 		mockMvc.perform(get("/owners?page=1")).andExpect(status().isOk()).andExpect(view().name("owners/ownersList"));
 	}
 
@@ -208,8 +212,8 @@ class OwnerControllerTests {
 
 	@Test
 	void processFindFormByLastName() throws Exception, DuplicatePetNameException {
-		Page<Owner> tasks = new PageImpl<>(List.of(george()));
-		when(this.owners.findByLastNameStartingWith(eq("Franklin"), any(Pageable.class))).thenReturn(tasks);
+		PageResponse<OwnerDto> tasks = PageResponse.of(List.of(george()));
+		when(this.ownerClient.findByLastNameStartingWith(eq("Franklin"), any(Pageable.class))).thenReturn(tasks);
 		mockMvc.perform(get("/owners?page=1").param("lastName", "Franklin"))
 			.andExpect(status().is3xxRedirection())
 			.andExpect(view().name("redirect:/owners/" + TEST_OWNER_ID));
@@ -217,8 +221,8 @@ class OwnerControllerTests {
 
 	@Test
 	void processFindFormIgnoresSurroundingWhitespace() throws Exception, DuplicatePetNameException {
-		Page<Owner> tasks = new PageImpl<>(List.of(george()));
-		when(this.owners.findByLastNameStartingWith(eq("Franklin"), any(Pageable.class))).thenReturn(tasks);
+		PageResponse<OwnerDto> tasks = PageResponse.of(List.of(george()));
+		when(this.ownerClient.findByLastNameStartingWith(eq("Franklin"), any(Pageable.class))).thenReturn(tasks);
 
 		for (String lastName : List.of(" Franklin", "Franklin ", " Franklin ")) {
 			mockMvc.perform(get("/owners?page=1").param("lastName", lastName))
@@ -226,29 +230,29 @@ class OwnerControllerTests {
 				.andExpect(view().name("redirect:/owners/" + TEST_OWNER_ID));
 		}
 
-		verify(this.owners, times(3)).findByLastNameStartingWith(eq("Franklin"), any(Pageable.class));
+		verify(this.ownerClient, times(3)).findByLastNameStartingWith(eq("Franklin"), any(Pageable.class));
 	}
 
 	@Test
 	void processFindFormWithWhitespaceOnlyLastNameReturnsAllOwners() throws Exception, DuplicatePetNameException {
-		Page<Owner> tasks = new PageImpl<>(List.of(george(), new Owner()));
-		when(this.owners.findByLastNameStartingWith(eq(""), any(Pageable.class))).thenReturn(tasks);
+		PageResponse<OwnerDto> tasks = PageResponse.of(List.of(george(), new OwnerDto()));
+		when(this.ownerClient.findByLastNameStartingWith(eq(""), any(Pageable.class))).thenReturn(tasks);
 
 		mockMvc.perform(get("/owners?page=1").param("lastName", "   "))
 			.andExpect(status().isOk())
 			.andExpect(view().name("owners/ownersList"));
 
-		verify(this.owners).findByLastNameStartingWith(eq(""), any(Pageable.class));
+		verify(this.ownerClient).findByLastNameStartingWith(eq(""), any(Pageable.class));
 	}
 
 	@Test
 	void processFindFormNoOwnersFound() throws Exception {
-		Page<Owner> tasks = new PageImpl<>(List.of());
-		when(this.owners.findByLastNameStartingWith(eq("Unknown Surname"), any(Pageable.class))).thenReturn(tasks);
+		PageResponse<OwnerDto> tasks = PageResponse.of(List.of());
+		when(this.ownerClient.findByLastNameStartingWith(eq("Unknown Surname"), any(Pageable.class))).thenReturn(tasks);
 		mockMvc.perform(get("/owners?page=1").param("lastName", "Unknown Surname"))
 			.andExpect(status().isOk())
-			.andExpect(model().attributeHasFieldErrors("owner", "lastName"))
-			.andExpect(model().attributeHasFieldErrorCode("owner", "lastName", "notFound"))
+			.andExpect(model().attributeHasFieldErrors("ownerDto", "lastName"))
+			.andExpect(model().attributeHasFieldErrorCode("ownerDto", "lastName", "notFound"))
 			.andExpect(view().name("owners/findOwners"));
 
 	}

@@ -20,6 +20,7 @@
     <module>pet-service</module>
     <module>visit-service</module>
     <module>vet-service</module>
+    <module>owner-service</module>
   </modules>
 
   <properties>

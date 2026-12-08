@@ -30,9 +30,7 @@ import org.junit.jupiter.api.condition.DisabledInNativeImage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.samples.petclinic.PetClinicApplication;
-import org.springframework.samples.petclinic.owner.Owner;
-import org.springframework.samples.petclinic.owner.OwnerRepository;
-import org.springframework.samples.petclinic.owner.OwnerService;
+import org.springframework.samples.petclinic.owner.*;
 import org.springframework.samples.petclinic.pet.*;
 import org.springframework.samples.petclinic.vet.VetClient;
 import org.springframework.samples.petclinic.vet.VetRepository;
@@ -73,6 +71,9 @@ class VisitControllerTests {
 	private OwnerService ownerService;
 
 	@MockitoBean
+	private OwnerClient ownerClient;
+
+	@MockitoBean
 	private PetClient petClient;
 
 	@MockitoBean
@@ -95,11 +96,11 @@ class VisitControllerTests {
 
 	@BeforeEach
 	void init() throws DuplicatePetNameException {
-		Owner owner = new Owner();
+		OwnerDto owner = new OwnerDto();
 		PetDto pet = new PetDto(TEST_OWNER_ID);
 		petClient.addPet(TEST_OWNER_ID, pet);
 		pet.setId(TEST_PET_ID);
-		given(this.ownerService.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
+		given(this.ownerClient.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
 		given(this.petClient.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(pet);
 	}
 

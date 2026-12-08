@@ -21,7 +21,7 @@ object PageMapper {
     fun <T : Any> PageResponse<T>.fromResponse(): Page<T> =
         PageImpl(
             content,
-            PageRequest.of(pageNumber, pageSize),
+            PageRequest.of(pageNumber, maxOf(1, pageSize)),
             totalElements
         )
 }
