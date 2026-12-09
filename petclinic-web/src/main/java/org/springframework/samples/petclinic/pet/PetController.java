@@ -18,8 +18,8 @@ package org.springframework.samples.petclinic.pet;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.samples.petclinic.owner.Owner;
-import org.springframework.samples.petclinic.owner.OwnerService;
+import org.springframework.samples.petclinic.owner.OwnerClient;
+import org.springframework.samples.petclinic.owner.OwnerDto;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.BindingResult;
@@ -47,11 +47,11 @@ class PetController {
 
 	private final PetClient petClient;
 
-	private final OwnerService ownerService;
+	private final OwnerClient ownerClient;
 
-	public PetController(PetClient petClient, OwnerService ownerService) {
+	public PetController(PetClient petClient, OwnerClient ownerClient) {
 		this.petClient = petClient;
-		this.ownerService = ownerService;
+		this.ownerClient = ownerClient;
 	}
 
 	@ModelAttribute("types")
@@ -76,8 +76,8 @@ class PetController {
 	}
 
 	@ModelAttribute("owner")
-	public Owner findOwner(@PathVariable("ownerId") int ownerId) {
-		return ownerService.findById(ownerId)
+	public OwnerDto findOwner(@PathVariable("ownerId") int ownerId) {
+		return ownerClient.findById(ownerId)
 			.orElseThrow(() -> new IllegalArgumentException(
 					"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
 	}
@@ -89,7 +89,7 @@ class PetController {
 	}
 
 	@GetMapping("/pets/new")
-	public String initCreationForm(Owner owner) {
+	public String initCreationForm(OwnerDto owner) {
 		return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
 	}
 

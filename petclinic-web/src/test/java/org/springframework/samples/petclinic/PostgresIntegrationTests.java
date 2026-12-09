@@ -44,6 +44,7 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
+import org.springframework.samples.petclinic.config.LocalOwnerClientConfig;
 import org.springframework.samples.petclinic.config.LocalPetClientConfig;
 import org.springframework.samples.petclinic.config.LocalVetClientConfig;
 import org.springframework.samples.petclinic.config.LocalVisitClientConfig;
@@ -55,7 +56,8 @@ import org.testcontainers.DockerClientFactory;
 @SpringBootTest(classes = PetServiceApplication.class, webEnvironment = WebEnvironment.RANDOM_PORT,
 		properties = { "spring.docker.compose.skip.in-tests=false", //
 				"spring.docker.compose.start.arguments=--force-recreate,--renew-anon-volumes,postgres" })
-@Import({ LocalPetClientConfig.class, LocalVisitClientConfig.class, LocalVetClientConfig.class })
+@Import({ LocalPetClientConfig.class, LocalVisitClientConfig.class, LocalVetClientConfig.class,
+		LocalOwnerClientConfig.class })
 @ActiveProfiles("postgres")
 @DisabledInNativeImage
 public class PostgresIntegrationTests {

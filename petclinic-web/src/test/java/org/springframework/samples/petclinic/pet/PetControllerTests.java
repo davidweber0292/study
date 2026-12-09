@@ -25,9 +25,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.samples.petclinic.PetClinicApplication;
-import org.springframework.samples.petclinic.owner.Owner;
-import org.springframework.samples.petclinic.owner.OwnerRepository;
-import org.springframework.samples.petclinic.owner.OwnerService;
+import org.springframework.samples.petclinic.owner.*;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -68,7 +66,7 @@ class PetControllerTests {
 	private MockMvc mockMvc;
 
 	@MockitoBean
-	private OwnerService ownersService;
+	private OwnerClient ownerClient;
 
 	@MockitoBean
 	private OwnerRepository owners;
@@ -80,10 +78,10 @@ class PetControllerTests {
 	void setup() {
 		PetTypeDto cat = new PetTypeDto(3, "hamster");
 
-		Owner owner = new Owner();
+		OwnerDto owner = new OwnerDto();
 		PetDto pet = new PetDto(TEST_PET_ID, TEST_OWNER_ID, "petty", null, new PetTypeDto(1, "hamster"));
 		PetDto dog = new PetDto(TEST_PET_ID + 1, TEST_OWNER_ID, "doggy", null, new PetTypeDto(1, "dog"));
-		given(this.ownersService.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
+		given(this.ownerClient.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
 		given(this.pets.findByOwnerId(TEST_OWNER_ID)).willReturn(List.of(pet, dog));
 		given(this.pets.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(pet);
 		given(this.pets.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID + 1)).willReturn(dog);

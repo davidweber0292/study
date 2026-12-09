@@ -34,4 +34,10 @@ public class ClientConfiguration {
 		return createClient(url);
 	}
 
+	@Bean
+	@Qualifier("owner")
+	public RestClient ownerApiClient(@Value("${services.owner.url}") String url) {
+		return createClient(url);
+	}
+
 }

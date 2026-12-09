@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.samples.petclinic.PetServiceApplication;
+import org.springframework.samples.petclinic.config.LocalOwnerClientConfig;
 import org.springframework.samples.petclinic.config.LocalVetClientConfig;
 import org.springframework.samples.petclinic.config.LocalVisitClientConfig;
 import org.springframework.samples.petclinic.visit.VisitClient;
@@ -19,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(classes = PetServiceApplication.class)
-@Import({ LocalVisitClientConfig.class, LocalVetClientConfig.class })
+@Import({ LocalVisitClientConfig.class, LocalVetClientConfig.class, LocalOwnerClientConfig.class })
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class PetVisitRestControllerTests {

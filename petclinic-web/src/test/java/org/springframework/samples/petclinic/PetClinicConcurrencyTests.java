@@ -22,6 +22,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.samples.petclinic.config.LocalOwnerClientConfig;
 import org.springframework.samples.petclinic.config.LocalPetClientConfig;
 import org.springframework.samples.petclinic.config.LocalVetClientConfig;
 import org.springframework.samples.petclinic.config.LocalVisitClientConfig;
@@ -32,7 +33,8 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 @SpringBootTest(classes = PetServiceApplication.class, webEnvironment = WebEnvironment.RANDOM_PORT)
-@Import({ LocalPetClientConfig.class, LocalVisitClientConfig.class, LocalVetClientConfig.class })
+@Import({ LocalPetClientConfig.class, LocalVisitClientConfig.class, LocalVetClientConfig.class,
+		LocalOwnerClientConfig.class })
 @ActiveProfiles("test")
 public class PetClinicConcurrencyTests {
 

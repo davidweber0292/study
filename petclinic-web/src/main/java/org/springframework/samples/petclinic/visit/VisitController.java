@@ -18,10 +18,8 @@ package org.springframework.samples.petclinic.visit;
 import java.time.LocalDate;
 import java.util.Map;
 
-import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerClient;
 import org.springframework.samples.petclinic.owner.OwnerDto;
-import org.springframework.samples.petclinic.owner.OwnerService;
 import org.springframework.samples.petclinic.pet.PetClient;
 import org.springframework.samples.petclinic.pet.PetDto;
 import org.springframework.samples.petclinic.vet.VetClient;
@@ -53,8 +51,8 @@ class VisitController {
 
 	private final VisitClient visitClient;
 
-	VisitController(OwnerService ownerService, PetClient petClient, VisitDtoAssembler visitDtoAssembler,
-			OwnerClient ownerClient, VetClient vetClient, VisitClient visitClient) {
+	VisitController(PetClient petClient, VisitDtoAssembler visitDtoAssembler, OwnerClient ownerClient,
+			VetClient vetClient, VisitClient visitClient) {
 		this.ownerClient = ownerClient;
 		this.petClient = petClient;
 		this.vetClient = vetClient;

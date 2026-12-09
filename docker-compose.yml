@@ -53,6 +53,20 @@ services:
     depends_on:
       - db
 
+  owner-service:
+    build:
+      context: .
+      dockerfile: owner-service/Dockerfile
+    container_name: petclinic-owner-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/petclinic
+      SPRING_DATASOURCE_USERNAME: petclinic
+      SPRING_DATASOURCE_PASSWORD: petclinic
+    ports:
+      - "8084:8084"
+    depends_on:
+      - db
+
   petclinic-web:
     build:
       context: .
@@ -68,10 +82,10 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - db
       - pet-service
       - visit-service
       - vet-service
+      - owner-service
 
 volumes:
   petclinic-data:
