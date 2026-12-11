@@ -51,8 +51,7 @@ class VisitController {
 
 	private final VisitClient visitClient;
 
-	VisitController(PetClient petClient, VisitDtoAssembler visitDtoAssembler, OwnerClient ownerClient,
-			VetClient vetClient, VisitClient visitClient) {
+	VisitController(PetClient petClient, OwnerClient ownerClient, VetClient vetClient, VisitClient visitClient) {
 		this.ownerClient = ownerClient;
 		this.petClient = petClient;
 		this.vetClient = vetClient;
@@ -101,7 +100,7 @@ class VisitController {
 	// called
 	@GetMapping("/owners/{ownerId}/pets/{petId}/visits/new")
 	public String initNewVisitForm(Map<String, Object> model) {
-		model.put("vets", vetClient.findAll());
+		model.put("vets", vetClient.findAll().getContent());
 		return "pets/createOrUpdateVisitForm";
 	}
 
@@ -113,7 +112,7 @@ class VisitController {
 			BindingResult result, RedirectAttributes redirectAttributes, Map<String, Object> model) {
 
 		if (result.hasErrors()) {
-			model.put("vets", vetClient.findAll());
+			model.put("vets", vetClient.findAll().getContent());
 			return "pets/createOrUpdateVisitForm";
 		}
 

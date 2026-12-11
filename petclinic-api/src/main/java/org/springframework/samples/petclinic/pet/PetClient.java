@@ -12,6 +12,8 @@ public interface PetClient {
 
 	List<PetDto> findByOwnerId(Integer ownerId);
 
+	List<PetDto> findByOwnerIds(List<Integer> ownerIds);
+
 	PetDto findByOwnerIdAndPetId(Integer ownerId, Integer petId);
 
 	void addPet(int ownerId, @Valid PetDto pet) throws DuplicatePetNameException;

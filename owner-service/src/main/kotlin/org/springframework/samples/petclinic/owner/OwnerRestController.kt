@@ -16,11 +16,11 @@ import java.util.Optional
 @RequestMapping("/api/owners")
 class OwnerRestController(private val ownerService : OwnerService) {
         @GetMapping("/{id}")
-    fun findById(@PathVariable id: Int): Optional<Owner> =
-        ownerService.findById(id)
+    fun findById(@PathVariable id: Int): Optional<OwnerDto> =
+        ownerService.findById(id).map(OwnerMapper::toDto)
 
     @GetMapping
-    fun findAll(): MutableList<Owner> = ownerService.findAll()
+    fun findAll(): MutableList<OwnerDto> = ownerService.findAll().map(OwnerMapper::toDto).toMutableList()
 
     @PutMapping
     fun save(@RequestBody owner: Owner) {

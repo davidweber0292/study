@@ -14,12 +14,11 @@ import java.util.Optional
 @Component
 @Qualifier("vet")
 class VetRestClient(@Qualifier("vet") private val restClient: RestClient) : VetClient {
-    override fun findAll(): MutableList<VetDto> =
+    override fun findAll(): PageResponse<VetDto> =
         restClient.get()
             .uri("/api/vets")
             .retrieve()
-            .body<List<VetDto>>()!!.toMutableList()
-
+            .body(object : ParameterizedTypeReference<PageResponse<VetDto>>(){})!!
 
     override fun findAll(pageable: Pageable): PageResponse<VetDto> =
         restClient.get()

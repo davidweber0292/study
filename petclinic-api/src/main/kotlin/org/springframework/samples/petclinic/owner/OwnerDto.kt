@@ -1,8 +1,10 @@
 package org.springframework.samples.petclinic.owner
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
+import org.springframework.samples.petclinic.pet.PetDto
 
 data class OwnerDto(var id: Int?=null,
                     @Size(max = 30) @NotBlank
@@ -18,6 +20,7 @@ data class OwnerDto(var id: Int?=null,
                     var city: String?="",
                     @field:NotBlank
                     @field:Pattern(regexp = "\\d{10}", message = "{telephone.invalid}")
-                    var telephone: String?="") {
+                    var telephone: String?="",
+                    val pets: List<PetDto> = emptyList()) {
     fun isNew() = null == id
 }

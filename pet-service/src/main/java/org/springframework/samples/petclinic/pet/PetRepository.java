@@ -43,4 +43,6 @@ public interface PetRepository extends JpaRepository<Pet, Integer> {
 			""", nativeQuery = true)
 	long countByOwnerIdAndNameExcludingPetId(Integer ownerId, Integer petId, String name);
 
+	List<Pet> findByOwnerIdInOrderByOwnerIdAscBirthDateAsc(List<Integer> ownerIds);
+
 }

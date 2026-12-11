@@ -175,9 +175,7 @@ class OwnerController {
 		OwnerDto owner = this.ownerClient.findById(ownerId)
 			.orElseThrow(() -> new IllegalArgumentException(
 					"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
-		List<PetDto> pets = petClient.findByOwnerId(ownerId);
 		mav.addObject(owner);
-		mav.addObject("pets", pets);
 		return mav;
 	}
 

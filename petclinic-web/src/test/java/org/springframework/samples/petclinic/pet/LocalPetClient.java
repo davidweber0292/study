@@ -26,6 +26,11 @@ public class LocalPetClient implements PetClient {
 	}
 
 	@Override
+	public List<PetDto> findByOwnerIds(List<Integer> ownerIds) {
+		return petService.findByOwnerIds(ownerIds).stream().map(PetMapper::toDto).toList();
+	}
+
+	@Override
 	public PetDto findByOwnerIdAndPetId(Integer ownerId, Integer petId) {
 		return PetMapper.toDto(petService.findByOwnerIdAndPetId(ownerId, petId)
 			.orElseThrow(() -> new IllegalArgumentException(

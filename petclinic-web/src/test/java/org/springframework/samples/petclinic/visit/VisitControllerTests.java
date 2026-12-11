@@ -30,9 +30,11 @@ import org.junit.jupiter.api.condition.DisabledInNativeImage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.samples.petclinic.PetClinicApplication;
+import org.springframework.samples.petclinic.common.PageResponse;
 import org.springframework.samples.petclinic.owner.*;
 import org.springframework.samples.petclinic.pet.*;
 import org.springframework.samples.petclinic.vet.VetClient;
+import org.springframework.samples.petclinic.vet.VetDto;
 import org.springframework.samples.petclinic.vet.VetRepository;
 import org.springframework.samples.petclinic.vet.VetService;
 import org.springframework.test.context.ActiveProfiles;
@@ -42,6 +44,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -86,9 +89,6 @@ class VisitControllerTests {
 	private VetClient vetClient;
 
 	@MockitoBean
-	private VisitDtoAssembler visitDtoAssembler;
-
-	@MockitoBean
 	private VisitService visitService;
 
 	@MockitoBean
@@ -102,6 +102,8 @@ class VisitControllerTests {
 		pet.setId(TEST_PET_ID);
 		given(this.ownerClient.findById(TEST_OWNER_ID)).willReturn(Optional.of(owner));
 		given(this.petClient.findByOwnerIdAndPetId(TEST_OWNER_ID, TEST_PET_ID)).willReturn(pet);
+		given(this.vetClient.findAll()).willReturn(new PageResponse<>(List.of(new VetDto(1, "John", "Doe", List.of())),
+				0, 2, 1, 1, true, true, false, false));
 	}
 
 	@Test

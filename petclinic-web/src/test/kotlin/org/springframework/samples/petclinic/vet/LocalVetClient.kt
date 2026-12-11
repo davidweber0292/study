@@ -9,8 +9,20 @@ import java.util.Optional
 
 @Component
 class LocalVetClient(private val vetService : VetService) : VetClient {
-    override fun findAll(): MutableList<VetDto> {
-        return vetService.findAll().map(VetMapper.Companion::toDto).toMutableList()
+    override fun findAll(): PageResponse<VetDto> {
+        val vets = vetService.findAll().map(VetMapper.Companion::toDto)
+
+        return PageResponse(
+            content = vets,
+            pageNumber = 0,
+            pageSize = vets.size,
+            totalElements = vets.size.toLong(),
+            totalPages = 1,
+            first = true,
+            last = true,
+            hasNext = false,
+            hasPrevious = false
+        )
     }
 
     override fun findAll(pageable: Pageable): PageResponse<VetDto> {

@@ -3,8 +3,11 @@ package org.springframework.samples.petclinic.pet;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.samples.petclinic.visit.VisitDto;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class PetDto {
 
@@ -18,6 +21,8 @@ public final class PetDto {
 	private LocalDate birthDate;
 
 	private @Valid PetTypeDto type;
+
+	private List<VisitDto> visits = new ArrayList<>();
 
 	public void setOwnerId(Integer ownerId) {
 		this.ownerId = ownerId;
@@ -103,6 +108,19 @@ public final class PetDto {
 
 	public PetTypeDto type() {
 		return type;
+	}
+
+	@Override
+	public String toString() {
+		return type.name() + ":" + name;
+	}
+
+	public List<VisitDto> getVisits() {
+		return visits;
+	}
+
+	public void setVisits(List<VisitDto> visits) {
+		this.visits = visits;
 	}
 
 }

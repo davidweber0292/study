@@ -89,6 +89,11 @@ public class PetServiceImpl implements PetService {
 		return petRepository.countByOwnerIdAndNameExcludingPetId(ownerId, petId, name);
 	}
 
+	@Override
+	public List<Pet> findByOwnerIds(List<Integer> ownerIds) {
+		return petRepository.findByOwnerIdInOrderByOwnerIdAscBirthDateAsc(ownerIds);
+	}
+
 	private void fixType(Pet pet) {
 		pet.getType()
 			.setId(getPetTypes().stream().filter(t -> t.name().equals(pet.getType().getName())).toList().get(0).id());

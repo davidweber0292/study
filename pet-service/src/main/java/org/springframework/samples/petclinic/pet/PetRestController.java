@@ -34,6 +34,11 @@ class PetRestController {
 		return petService.findByOwnerId(ownerId).stream().map(PetMapper::toDto).toList();
 	}
 
+	@GetMapping("/owner")
+	public List<PetDto> findByOwnerId(@RequestParam List<Integer> ownerIds) {
+		return petService.findByOwnerIds(ownerIds).stream().map(PetMapper::toDto).toList();
+	}
+
 	@PostMapping("/add/{ownerId}")
 	public void addPet(@PathVariable Integer ownerId, @RequestBody PetDto pet) throws DuplicatePetNameException {
 		petService.addPet(ownerId, PetMapper.toEntity(pet));

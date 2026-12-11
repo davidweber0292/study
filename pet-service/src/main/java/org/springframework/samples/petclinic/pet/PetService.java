@@ -23,4 +23,6 @@ public interface PetService {
 
 	long countByOwnerIdAndNameExcludingPetId(Integer ownerId, Integer petId, String name);
 
+	List<Pet> findByOwnerIds(List<Integer> ownerIds);
+
 }

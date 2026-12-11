@@ -84,7 +84,8 @@ class VetControllerTests {
 
 	@BeforeEach
 	void setup() {
-		given(this.vetClient.findAll()).willReturn(Lists.newArrayList(james(), helen()));
+		given(this.vetClient.findAll())
+			.willReturn(new PageResponse<>(Lists.newArrayList(james(), helen()), 0, 2, 1, 1, true, true, false, false));
 		var vets = Lists.newArrayList(james(), helen());
 		given(this.vetClient.findAll(any(Pageable.class)))
 			.willReturn(new PageResponse<VetDto>(vets, 0, vets.size(), vets.size(), 1, true, true, false, false));

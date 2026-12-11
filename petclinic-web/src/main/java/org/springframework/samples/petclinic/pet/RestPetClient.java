@@ -3,9 +3,11 @@ package org.springframework.samples.petclinic.pet;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 @Qualifier("pet")
@@ -39,6 +41,17 @@ class RestPetClient implements PetClient {
 			.body(new ParameterizedTypeReference<List<PetDto>>() {
 			});
 		return body;
+	}
+
+	@Override
+	public List<PetDto> findByOwnerIds(@RequestParam List<Integer> ownerIds) {
+		String ids = ownerIds.stream().map(String::valueOf).collect(Collectors.joining(","));
+
+		return restClient.get()
+			.uri("/api/pets/owner?ownerIds={ids}", ids)
+			.retrieve()
+			.body(new ParameterizedTypeReference<>() {
+			});
 	}
 
 	@Override

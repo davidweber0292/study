@@ -36,10 +36,11 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
+import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -74,7 +75,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @DataJpaTest
 @ContextConfiguration(classes = PetClinicApplication.class)
 @Import({ LocalPetClientConfig.class, PetServiceImpl.class, PetTypeServiceImpl.class, VisitService.class,
-		VisitMapper.class, VetServiceImpl.class, LocalVetClient.class, VisitDtoAssembler.class })
+		VisitMapper.class, VetServiceImpl.class, LocalVetClient.class })
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 class ClinicServiceTests {
@@ -90,9 +91,6 @@ class ClinicServiceTests {
 
 	@Autowired
 	protected PetClient petClient;
-
-	@Autowired
-	protected VisitDtoAssembler visitDtoAssembler;
 
 	@Autowired
 	protected VisitService visitService;
@@ -317,10 +315,19 @@ class ClinicServiceTests {
 
 		assertThat(pet).isNotNull();
 		Collection<VisitDto> visits = visitService.findByPetId(pet.getId());
+		var vets = vetClient.findAll().getContent();
+		Map<Integer, VetDto> vetMap = vets.stream().collect(Collectors.toMap(VetDto::getId, Function.identity()));
+
+		visits.forEach(vis -> {
+			VetDto vet2 = vetMap.get(vis.getVetId());
+
+			vis.setVetName(vet2 != null ? vet2.getFirstName() + " " + vet2.getLastName() : "");
+
+			vis.setSpecialties(vet2 != null ? vet2.getSpecialties() : Collections.emptyList());
+		});
 
 		assertThat(visits).isNotEmpty();
 		VisitDto visit2 = visits.iterator().next();
-		visit2 = visitDtoAssembler.toDto(visit2);
 		assertThat(visit2.getVetName()).isNotNull();
 		assertThat(visit2.getVetName()).isEqualTo(vet.getFirstName() + " " + vet.getLastName());
 	}

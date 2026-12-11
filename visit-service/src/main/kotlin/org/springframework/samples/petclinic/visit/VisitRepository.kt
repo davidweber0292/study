@@ -6,5 +6,7 @@ interface VisitRepository : JpaRepository<Visit, Int> {
 
     fun findByPetId(petId: Int): List<Visit>
 
+    fun findByPetIdInOrderByPetIdAscDateAsc(petIds: List<Int>): List<Visit>
+
     fun findByVetId(vetId : Int): List<Visit>
 }
