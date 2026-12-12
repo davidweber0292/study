@@ -11,6 +11,18 @@ After this date the Railway demo expires. The project can still be run locally -
 PetClinic split into microservices. A demo project to show clean architecture,
 service aggregation and deployment - not just code that compiles.
 
+## Origin
+
+This project is based on the public open-source Spring PetClinic sample application.
+
+What I changed / built on top of it:
+- Split the original monolith into microservices: owner-service, pet-service, visit-service, vet-service + petclinic-web
+- Added aggregation endpoint on `main` - one call returns complete `OwnerDetails`
+- Created lightweight `railway-deploy` branch for Railway free tier limit (5 apps)
+- Added Docker Compose setup for full deployment
+- Added deployment to Railway + documentation
+
+Original project: https://github.com/spring-petclinic/spring-petclinic
 ## Branches - important!
 
 ### `main` - Full version
